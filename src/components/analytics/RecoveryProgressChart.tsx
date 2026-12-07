@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Area,
   Bar,
@@ -72,7 +72,18 @@ export const RecoveryProgressChart: React.FC<RecoveryProgressChartProps> = ({
   mode = 'pain-walking',
   walkingTarget,
 }) => {
+  const prefersReduced = useReducedMotion();
   const [windowSize, setWindowSize] = useState<'all' | '5d'>('all');
+  const data: ChartPoint[] = useMemo(() => {
+    const slicedLogs = windowSize === '5d' ? logs.slice(-5) : logs;
+    return slicedLogs.map((log) => ({
+      day: `POD ${log.postOpDay}`,
+      pain: log.painScore,
+      walking: log.walkingMinutes,
+      adherence: getAdherencePercent(log),
+    }));
+  }, [logs, windowSize]);
+
   if (logs.length === 0) {
     return (
       <EmptyState
@@ -82,14 +93,6 @@ export const RecoveryProgressChart: React.FC<RecoveryProgressChartProps> = ({
       />
     );
   }
-  const slicedLogs = windowSize === '5d' ? logs.slice(-5) : logs;
-
-  const data: ChartPoint[] = slicedLogs.map((log) => ({
-    day: `POD ${log.postOpDay}`,
-    pain: log.painScore,
-    walking: log.walkingMinutes,
-    adherence: getAdherencePercent(log),
-  }));
 
   return (
     <div className="space-y-3">
@@ -184,6 +187,8 @@ export const RecoveryProgressChart: React.FC<RecoveryProgressChartProps> = ({
                 fill="url(#adherenceBar)"
                 radius={[8, 8, 2, 2]}
                 barSize={24}
+                isAnimationActive={!prefersReduced}
+                animationDuration={550}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -238,6 +243,8 @@ export const RecoveryProgressChart: React.FC<RecoveryProgressChartProps> = ({
                 stroke="#0d9488"
                 strokeWidth={2.5}
                 fill="url(#walkFill)"
+                isAnimationActive={!prefersReduced}
+                animationDuration={550}
               />
               <Line
                 yAxisId="right"
@@ -248,6 +255,8 @@ export const RecoveryProgressChart: React.FC<RecoveryProgressChartProps> = ({
                 strokeWidth={2.5}
                 dot={{ r: 3.5, fill: '#fff', stroke: '#e11d48', strokeWidth: 2 }}
                 activeDot={{ r: 5.5, fill: '#e11d48' }}
+                isAnimationActive={!prefersReduced}
+                animationDuration={600}
               />
             </ComposedChart>
           </ResponsiveContainer>

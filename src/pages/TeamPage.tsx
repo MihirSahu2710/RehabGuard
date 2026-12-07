@@ -41,7 +41,7 @@ export const TeamPage: React.FC = () => {
         subtitle="Built for the Innovation & Entrepreneurship Bootcamp (IEB) Minor Project 2026–27 to reimagine post-operative orthopedic recovery coordination in India."
       />
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-16 sm:px-6 lg:px-8">
         <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {TEAM_MEMBERS.map((member) => {
             const Icon = member.icon;

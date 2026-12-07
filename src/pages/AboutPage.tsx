@@ -24,7 +24,7 @@ export const AboutPage: React.FC = () => {
         subtitle="Surgery happens in hours. Recovery takes 90 days. RehabGuard exists to make sure no post-operative patient walks home into an unmonitored gap."
       />
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <RevealSection className="card-surface space-y-4 p-8 lg:col-span-7">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700">

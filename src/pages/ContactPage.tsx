@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Loader2, Mail, MapPin, PhoneCall, Send, ShieldCheck } from 'lucide-react';
+import { Mail, MapPin, PhoneCall, Send, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { StatusBanner } from '../components/shared/StatusBanner';
 import { RevealSection } from '../components/motion/MotionPrimitives';
+import { Button, Card, Container, Input, Select, Textarea } from '../components/ui';
 
 export const ContactPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -10,6 +11,11 @@ export const ContactPage: React.FC = () => {
   const [role, setRole] = useState('Orthopedic Clinician / Hospital');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    message?: string;
+  }>({});
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -17,24 +23,24 @@ export const ContactPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setFeedback({
-        type: 'error',
-        message: 'Please enter your name before submitting.',
-      });
-      return;
-    }
+    const nextErrors: typeof fieldErrors = {};
+    if (!name.trim()) nextErrors.name = 'Please enter your full name.';
     if (!email.includes('@') || !email.includes('.')) {
-      setFeedback({
-        type: 'error',
-        message: 'Please provide a valid email address.',
-      });
-      return;
+      nextErrors.email = 'Please provide a valid email address.';
     }
     if (message.trim().length < 10) {
+      nextErrors.message = 'Please write at least 10 characters.';
+    }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       setFeedback({
         type: 'error',
-        message: 'Please write a short message (at least 10 characters).',
+        message:
+          nextErrors.name ??
+          nextErrors.email ??
+          nextErrors.message ??
+          'Please fix the highlighted fields.',
       });
       return;
     }
@@ -42,6 +48,7 @@ export const ContactPage: React.FC = () => {
     setSubmitting(true);
     setTimeout(() => {
       setSubmitting(false);
+      setFieldErrors({});
       setFeedback({
         type: 'success',
         message: `Thank you, ${name.trim()}! Your demo inquiry under "${role}" has been recorded locally for this IEB Minor Project demonstration.`,
@@ -49,7 +56,7 @@ export const ContactPage: React.FC = () => {
       setName('');
       setEmail('');
       setMessage('');
-    }, 280);
+    }, 220);
   };
 
   return (
@@ -60,14 +67,12 @@ export const ContactPage: React.FC = () => {
         subtitle="Questions about our 90-day post-operative coordination model, IEB Minor Project evaluation, or hospital B2B2C workflow? Send a simulated inquiry below."
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <Container className="py-16">
         <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
-            <div className="card-surface space-y-5 p-6">
-              <h2 className="text-lg font-extrabold text-navy-900">
-                Project &amp; Demo Information
-              </h2>
-              <div className="space-y-4 text-sm text-slate-600">
+            <Card padding="md" className="space-y-5">
+              <h2 className="type-h3 text-navy-900">Project &amp; Demo Information</h2>
+              <div className="space-y-4 text-sm text-[#64748B]">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-200/70">
                     <Mail className="h-4 w-4" />
@@ -97,84 +102,83 @@ export const ContactPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-teal-200/80 bg-teal-50/70 p-4 text-xs text-teal-950">
+              <div className="rounded-xl border border-teal-200/80 bg-mint-100/70 p-4 text-xs text-navy-900">
                 <div className="flex items-center gap-1.5 font-bold">
                   <ShieldCheck className="h-4 w-4 text-teal-700" />
                   Demonstration MVP Transparency
                 </div>
-                <p className="mt-1 leading-relaxed text-slate-700">
+                <p className="mt-1 leading-relaxed text-[#64748B]">
                   This form simulates inquiry submission for project walkthroughs. No real
                   hospital systems, WhatsApp endpoints, or external email servers are
                   connected.
                 </p>
               </div>
-            </div>
+            </Card>
           </div>
 
-          <div className="card-surface p-7 lg:col-span-7">
-            <h2 className="text-xl font-extrabold text-navy-900">Send a Message</h2>
-            <p className="mt-1 text-xs text-slate-500">
+          <Card padding="lg" className="lg:col-span-7">
+            <h2 className="type-h3 text-navy-900">Send a Message</h2>
+            <p className="mt-1 text-xs text-[#64748B]">
               All fields marked * are validated before submission.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  I am inquiring as a
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
-                >
-                  <option value="Orthopedic Clinician / Hospital">
-                    Orthopedic Clinician / Hospital
-                  </option>
-                  <option value="Physiotherapist">Physiotherapist</option>
-                  <option value="IEB Evaluator / Mentor">IEB Evaluator / Mentor</option>
-                  <option value="Patient / Family Member">Patient / Family Member</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Message *
-                </label>
-                <textarea
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share feedback or ask about RehabGuard's post-op recovery flow..."
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                <Input
+                  label="Full Name *"
+                  type="text"
+                  value={name}
+                  error={fieldErrors.name}
+                  success={!fieldErrors.name && name.trim().length > 1 ? 'Looks good' : undefined}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (fieldErrors.name) setFieldErrors((f) => ({ ...f, name: undefined }));
+                  }}
+                  placeholder="Your name"
+                />
+                <Input
+                  label="Email Address *"
+                  type="email"
+                  value={email}
+                  error={fieldErrors.email}
+                  success={
+                    !fieldErrors.email && email.includes('@') && email.includes('.')
+                      ? 'Valid email'
+                      : undefined
+                  }
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) setFieldErrors((f) => ({ ...f, email: undefined }));
+                  }}
+                  placeholder="you@example.com"
                 />
               </div>
+
+              <Select
+                label="I am inquiring as a"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="Orthopedic Clinician / Hospital">
+                  Orthopedic Clinician / Hospital
+                </option>
+                <option value="Physiotherapist">Physiotherapist</option>
+                <option value="IEB Evaluator / Mentor">IEB Evaluator / Mentor</option>
+                <option value="Patient / Family Member">Patient / Family Member</option>
+              </Select>
+
+              <Textarea
+                label="Message *"
+                rows={4}
+                value={message}
+                error={fieldErrors.message}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (fieldErrors.message)
+                    setFieldErrors((f) => ({ ...f, message: undefined }));
+                }}
+                placeholder="Share feedback or ask about RehabGuard's post-op recovery flow..."
+              />
 
               {feedback && (
                 <StatusBanner
@@ -189,27 +193,14 @@ export const ContactPage: React.FC = () => {
                 />
               )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-primary py-3 px-6"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" />
-                    Submit Inquiry
-                  </>
-                )}
-              </button>
+              <Button type="submit" loading={submitting} size="lg">
+                <Send className="h-4 w-4" />
+                Submit Inquiry
+              </Button>
             </form>
-          </div>
+          </Card>
         </RevealSection>
-      </div>
+      </Container>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -8,11 +8,15 @@ import {
   Hospital,
   MessageCircle,
   QrCode,
+  Sliders,
   Stethoscope,
 } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { QrCard } from '../components/shared/QrCard';
+import { RagBadge } from '../components/shared/RagBadge';
 import { useClinicalStore } from '../lib/clinicalStore';
+import { evaluateRagStatus } from '../lib/ragEngine';
+import { SwellingLevel } from '../types/clinical';
 import {
   RevealSection,
   StaggerGrid,
@@ -58,6 +62,29 @@ export const HowItWorksPage: React.FC = () => {
   const { patients } = useClinicalStore();
   const demoPatient = patients[0];
 
+  const [simPain, setSimPain] = useState(2);
+  const [simSwelling, setSimSwelling] = useState<SwellingLevel>('mild');
+  const [simExercises, setSimExercises] = useState(4);
+  const [simRedFlag, setSimRedFlag] = useState(false);
+
+  const simEval = evaluateRagStatus({
+    id: 'sim',
+    patientId: 'sim',
+    date: '2026-12-08',
+    postOpDay: 18,
+    completedExerciseIds: Array.from({ length: simExercises }, (_, i) => `ex-${i}`),
+    totalPrescribed: 4,
+    walkingMinutes: 20,
+    walkingTargetMinutes: 20,
+    mobilityAid: 'Walker',
+    painScore: simPain,
+    swellingLevel: simSwelling,
+    redFlags: simRedFlag ? ['calf_pain'] : [],
+    caregiverNote: '',
+    loggedBy: 'Simulator',
+    loggedAt: 'Now',
+  });
+
   return (
     <div>
       <PageHeader
@@ -66,7 +93,7 @@ export const HowItWorksPage: React.FC = () => {
         subtitle="A frictionless closed-loop system linking bedside caregivers, hospital orthopedic teams, and remote family members."
       />
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-14 px-4 py-16 sm:px-6 lg:px-8">
         {/* 4-Step Pipeline */}
         <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((item) => {
@@ -101,54 +128,96 @@ export const HowItWorksPage: React.FC = () => {
           })}
         </StaggerGrid>
 
-        {/* RAG Rules Table + Live QR Card */}
+        {/* Interactive RAG Rules Simulator + Live QR Card */}
         <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="card-surface p-6 lg:col-span-7">
-            <div className="mb-4 flex items-center gap-2.5">
-              <Stethoscope className="h-5 w-5 text-teal-600" />
-              <h2 className="text-xl font-bold text-navy-900">
-                Red / Amber / Green Triage Rules Engine
-              </h2>
+          <div className="card-surface space-y-5 p-6 lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <Stethoscope className="h-5 w-5 text-teal-600" />
+                <h2 className="text-xl font-bold text-navy-900">
+                  Interactive RAG Triage Rules Simulator
+                </h2>
+              </div>
+              <RagBadge status={simEval.status} />
             </div>
-            <p className="mb-5 text-sm text-slate-600">
-              RehabGuard avoids black-box guesswork by applying transparent,
-              protocol-driven post-op triage thresholds on every daily caregiver check-in:
+            <p className="text-sm text-slate-600">
+              Adjust inputs below to test how RehabGuard&apos;s deterministic rule
+              engine classifies daily caregiver updates in real time:
             </p>
 
-            <div className="space-y-3">
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-                <p className="text-sm font-bold text-rose-800">
-                  RED — Urgent Clinical Review
-                </p>
-                <p className="mt-1 text-xs text-rose-900">
-                  Triggered when Pain ≥ 7/10, Swelling is Severe, or red flags (Fever,
-                  Wound drainage, Calf pain, Sudden numbness) are reported.
-                </p>
+            <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
+              <div>
+                <div className="flex justify-between text-xs font-semibold text-slate-700">
+                  <span className="flex items-center gap-1">
+                    <Sliders className="h-3.5 w-3.5 text-teal-600" />
+                    Pain Score
+                  </span>
+                  <span className="font-mono text-navy-900">{simPain}/10</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={10}
+                  value={simPain}
+                  onChange={(e) => setSimPain(Number(e.target.value))}
+                  className="mt-2 h-2 w-full cursor-pointer accent-teal-600"
+                />
               </div>
-              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-                <p className="text-sm font-bold text-amber-900">
-                  AMBER — Physiotherapist Monitor
-                </p>
-                <p className="mt-1 text-xs text-amber-900">
-                  Triggered when Pain is 4–6/10, Swelling is Moderate, or daily exercise
-                  adherence drops below 60%.
-                </p>
+
+              <div>
+                <div className="flex justify-between text-xs font-semibold text-slate-700">
+                  <span>Exercises Done</span>
+                  <span className="font-mono text-navy-900">{simExercises}/4</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={4}
+                  value={simExercises}
+                  onChange={(e) => setSimExercises(Number(e.target.value))}
+                  className="mt-2 h-2 w-full cursor-pointer accent-teal-600"
+                />
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-                <p className="text-sm font-bold text-emerald-800">
-                  GREEN — Recovery On Track
-                </p>
-                <p className="mt-1 text-xs text-emerald-900">
-                  Pain ≤ 3/10, None/Mild swelling, ≥ 60% exercise completion, and no
-                  warning symptoms. Feeds a reassuring 6 PM Family Digest.
-                </p>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Swelling Level
+                </label>
+                <select
+                  value={simSwelling}
+                  onChange={(e) => setSimSwelling(e.target.value as SwellingLevel)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy-900"
+                >
+                  <option value="none">None</option>
+                  <option value="mild">Mild</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="severe">Severe</option>
+                </select>
+              </div>
+
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={() => setSimRedFlag((v) => !v)}
+                  className={`min-h-[36px] w-full rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                    simRedFlag
+                      ? 'border-rose-500 bg-rose-50 text-rose-800'
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  Calf Pain Red Flag: {simRedFlag ? 'YES' : 'NO'}
+                </button>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="rounded-xl border border-teal-200 bg-mint-50 px-4 py-3 text-xs text-navy-900">
+              <strong>Evaluated Output:</strong> {simEval.reason}
+            </div>
+
+            <div className="flex flex-wrap gap-3">
               <Link to="/caregiver" className="btn-primary text-xs">
                 <ClipboardCheck className="h-4 w-4" />
-                Test Triggering a Red/Green Update
+                Test in Live Caregiver Portal
               </Link>
               <Link to="/clinician" className="btn-secondary text-xs">
                 <CheckCircle2 className="h-4 w-4" />

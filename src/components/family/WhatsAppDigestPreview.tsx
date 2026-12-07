@@ -26,7 +26,7 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
     setTimeout(() => {
       setSimulating(false);
       setSimulatedToast(
-        `Simulated 6:00 PM WhatsApp digest preview generated for ${digest.recipientLabel}. (Demo only — no real WhatsApp API or message was sent.)`
+        `Simulated preview ready for ${digest.recipientLabel}. No actual WhatsApp messages were sent (demo only).`
       );
     }, 350);
   };
@@ -77,7 +77,7 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
                     setPreviewOverride(opt.key);
                     setSimulatedToast(null);
                   }}
-                  className={`relative rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                  className={`relative min-h-[38px] rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                     active ? 'text-teal-700' : 'text-slate-600 hover:text-navy-900'
                   }`}
                 >
@@ -156,7 +156,7 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
             <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-            Simulated preview only — no live WhatsApp Business API connected.
+            Demo preview only — no actual WhatsApp messages are sent.
           </p>
           <button
             type="button"
@@ -172,7 +172,7 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
             ) : (
               <>
                 <Send className="h-3.5 w-3.5" />
-                Test 6 PM Preview
+                Preview 6 PM Digest
               </>
             )}
           </button>

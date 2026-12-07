@@ -1,7 +1,16 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ClinicalAlert,
   DailyLog,
+  ExerciseItem,
   NewDailyLogInput,
   NewPatientInput,
   Patient,
@@ -40,6 +49,7 @@ interface ClinicalContextValue extends ClinicalState {
   addFollowUp: (followUp: Omit<PhysioFollowUp, 'id'>) => void;
   toggleFollowUpStatus: (followUpId: string) => void;
   enrollDemoPatient: (input: NewPatientInput) => Patient;
+  updatePatientExercises: (patientId: string, exercises: ExerciseItem[]) => void;
   resetDemoData: () => void;
 }
 
@@ -67,6 +77,8 @@ function loadInitialState(): ClinicalState {
 export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<ClinicalState>(loadInitialState);
   const [resetCounter, setResetCounter] = useState(0);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   useEffect(() => {
     try {
@@ -76,14 +88,18 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [state]);
 
-  const getPatientByToken = (token: string) =>
-    state.patients.find((p) => p.token === token);
+  const getPatientByToken = useCallback(
+    (token: string) => stateRef.current.patients.find((p) => p.token === token),
+    []
+  );
 
-  const getPatientById = (id: string) =>
-    state.patients.find((p) => p.id === id);
+  const getPatientById = useCallback(
+    (id: string) => stateRef.current.patients.find((p) => p.id === id),
+    []
+  );
 
-  const submitDailyLog = (input: NewDailyLogInput) => {
-    const patient = state.patients.find((p) => p.id === input.patientId);
+  const submitDailyLog = useCallback((input: NewDailyLogInput) => {
+    const patient = stateRef.current.patients.find((p) => p.id === input.patientId);
     if (!patient) {
       return { ok: false, message: 'Patient record not found for this QR code.' };
     }
@@ -160,9 +176,9 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ? 'Daily update saved. Amber monitoring notice queued for physiotherapist review.'
           : 'Daily recovery update saved! Status is Green (On Track) and reflected in Family & Clinician portals.',
     };
-  };
+  }, []);
 
-  const updateAlertStatus = (
+  const updateAlertStatus = useCallback((
     alertId: string,
     status: ClinicalAlert['status'],
     resolutionNote?: string
@@ -180,9 +196,9 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           : a
       ),
     }));
-  };
+  }, []);
 
-  const addFollowUp = (followUp: Omit<PhysioFollowUp, 'id'>) => {
+  const addFollowUp = useCallback((followUp: Omit<PhysioFollowUp, 'id'>) => {
     const entry: PhysioFollowUp = {
       ...followUp,
       id: `FU-${Math.floor(400 + Math.random() * 599)}`,
@@ -191,9 +207,9 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       ...prev,
       followUps: [entry, ...prev.followUps],
     }));
-  };
+  }, []);
 
-  const toggleFollowUpStatus = (followUpId: string) => {
+  const toggleFollowUpStatus = useCallback((followUpId: string) => {
     setState((prev) => ({
       ...prev,
       followUps: prev.followUps.map((f) =>
@@ -202,10 +218,10 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           : f
       ),
     }));
-  };
+  }, []);
 
-  const enrollDemoPatient = (input: NewPatientInput): Patient => {
-    const idNum = 107 + state.patients.length;
+  const enrollDemoPatient = useCallback((input: NewPatientInput): Patient => {
+    const idNum = 107 + stateRef.current.patients.length;
     const id = `RG-2026-${idNum}`;
     const slug = input.name
       .toLowerCase()
@@ -266,9 +282,21 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
 
     return newPatient;
-  };
+  }, []);
 
-  const resetDemoData = () => {
+  const updatePatientExercises = useCallback((
+    patientId: string,
+    exercises: ExerciseItem[]
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      patients: prev.patients.map((p) =>
+        p.id === patientId ? { ...p, exercises } : p
+      ),
+    }));
+  }, []);
+
+  const resetDemoData = useCallback(() => {
     const fresh: ClinicalState = {
       patients: INITIAL_PATIENTS,
       alerts: INITIAL_ALERTS,
@@ -281,23 +309,39 @@ export const ClinicalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch {
       // ignore
     }
-  };
+  }, []);
+
+  const value = useMemo<ClinicalContextValue>(
+    () => ({
+      ...state,
+      resetCounter,
+      getPatientByToken,
+      getPatientById,
+      submitDailyLog,
+      updateAlertStatus,
+      addFollowUp,
+      toggleFollowUpStatus,
+      enrollDemoPatient,
+      updatePatientExercises,
+      resetDemoData,
+    }),
+    [
+      state,
+      resetCounter,
+      getPatientByToken,
+      getPatientById,
+      submitDailyLog,
+      updateAlertStatus,
+      addFollowUp,
+      toggleFollowUpStatus,
+      enrollDemoPatient,
+      updatePatientExercises,
+      resetDemoData,
+    ]
+  );
 
   return (
-    <ClinicalContext.Provider
-      value={{
-        ...state,
-        resetCounter,
-        getPatientByToken,
-        getPatientById,
-        submitDailyLog,
-        updateAlertStatus,
-        addFollowUp,
-        toggleFollowUpStatus,
-        enrollDemoPatient,
-        resetDemoData,
-      }}
-    >
+    <ClinicalContext.Provider value={value}>
       {children}
     </ClinicalContext.Provider>
   );

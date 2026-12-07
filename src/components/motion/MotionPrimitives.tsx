@@ -4,6 +4,7 @@ import {
   animate,
   motion,
   useInView,
+  useReducedMotion,
 } from 'motion/react';
 import {
   ArrowRight,
@@ -25,17 +26,20 @@ export const TextReveal: React.FC<TextRevealProps> = ({
   children,
   delay = 0,
   className = '',
-}) => (
-  <div className={`overflow-hidden ${className}`}>
-    <motion.div
-      initial={{ opacity: 0, y: 22 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay, ease: EASE_PREMIUM }}
-    >
-      {children}
-    </motion.div>
-  </div>
-);
+}) => {
+  const prefersReduced = useReducedMotion();
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay, ease: EASE_PREMIUM }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+};
 
 interface RevealSectionProps {
   children: React.ReactNode;
@@ -47,37 +51,68 @@ export const RevealSection: React.FC<RevealSectionProps> = ({
   children,
   delay = 0,
   className = '',
-}) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.12 }}
-    transition={{ duration: 0.5, delay, ease: EASE_PREMIUM }}
-    className={className}
-  >
-    {children}
-  </motion.div>
-);
+}) => {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.04 }}
+      transition={{ duration: 0.48, delay, ease: EASE_PREMIUM }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface ImageRevealProps {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}
+
+export const ImageReveal: React.FC<ImageRevealProps> = ({
+  children,
+  delay = 0,
+  className = '',
+}) => {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={prefersReduced ? false : { opacity: 0, scale: 0.96, y: 14 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.52, delay, ease: EASE_PREMIUM }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 export const StaggerGrid: React.FC<{
   children: React.ReactNode;
   className?: string;
-}> = ({ children, className = '' }) => (
-  <motion.div
-    initial="hidden"
-    whileInView="visible"
-    viewport={{ once: true, amount: 0.12 }}
-    variants={{
-      hidden: {},
-      visible: {
-        transition: { staggerChildren: 0.09 },
-      },
-    }}
-    className={className}
-  >
-    {children}
-  </motion.div>
-);
+}> = ({ children, className = '' }) => {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={prefersReduced ? false : 'hidden'}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.08 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: 0.08 },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 export const StaggerItem: React.FC<{
   children: React.ReactNode;
@@ -85,11 +120,11 @@ export const StaggerItem: React.FC<{
 }> = ({ children, className = '' }) => (
   <motion.div
     variants={{
-      hidden: { opacity: 0, y: 18 },
+      hidden: { opacity: 0, y: 16 },
       visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: 0.45, ease: EASE_PREMIUM },
+        transition: { duration: 0.42, ease: EASE_PREMIUM },
       },
     }}
     className={className}
@@ -114,18 +149,29 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   className = '',
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const [display, setDisplay] = useState(value);
+  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const shouldReduce = useReducedMotion();
+  const [display, setDisplay] = useState(shouldReduce ? value : 0);
+  const prevValueRef = useRef<number>(shouldReduce ? value : 0);
 
   useEffect(() => {
+    if (shouldReduce) {
+      setDisplay(value);
+      prevValueRef.current = value;
+      return;
+    }
     if (!inView) return;
-    const controls = animate(0, value, {
-      duration: 0.75,
+    const from = prevValueRef.current;
+    const controls = animate(from, value, {
+      duration: 0.65,
       ease: EASE_PREMIUM,
       onUpdate: (latest) => setDisplay(Math.round(latest)),
+      onComplete: () => {
+        prevValueRef.current = value;
+      },
     });
     return () => controls.stop();
-  }, [value, inView]);
+  }, [value, inView, shouldReduce]);
 
   const formatted = formatIndian
     ? display.toLocaleString('en-IN')
@@ -153,12 +199,13 @@ export const AnimatedProgressBar: React.FC<AnimatedProgressBarProps> = ({
   trackClassName = 'bg-slate-200/80',
   heightClassName = 'h-2',
 }) => {
+  const prefersReduced = useReducedMotion();
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div className={`w-full overflow-hidden rounded-full ${trackClassName} ${heightClassName}`}>
       <motion.div
         className={`h-full rounded-full ${barClassName}`}
-        initial={{ width: 0 }}
+        initial={prefersReduced ? { width: `${clamped}%` } : { width: 0 }}
         animate={{ width: `${clamped}%` }}
         transition={{ duration: 0.65, ease: EASE_PREMIUM }}
       />
@@ -176,7 +223,7 @@ const PORTAL_FLOW_NODES = [
     bullets: [
       'Prescribed exercise checklist with sets & reps',
       'Walking minutes & mobility aid tracking',
-      '0–10 pain slider, swelling & red-flag alerts',
+      '0–10 pain selector, swelling & red-flag checks',
     ],
     ctaLabel: 'Launch Caregiver Portal',
     to: '/caregiver',
@@ -189,7 +236,7 @@ const PORTAL_FLOW_NODES = [
     step: '02',
     badge: '2. Clinician Console',
     title: 'Red / Amber / Green Triage',
-    desc: 'Every caregiver update evaluates deterministic clinical thresholds and routes urgent alerts instantly.',
+    desc: 'Every caregiver update evaluates deterministic clinical thresholds and routes urgent outreach alerts under 120m SLA.',
     bullets: [
       'Filter cohorts by Red, Amber, or Green risk',
       'Clinical alert queue with acknowledge/resolve',
@@ -206,9 +253,9 @@ const PORTAL_FLOW_NODES = [
     step: '03',
     badge: '3. Family Portal',
     title: 'Progress Charts & 6 PM Digest',
-    desc: 'Working children and relatives see daily recovery confidence and an automated 6:00 PM WhatsApp preview.',
+    desc: 'Working adult children see daily recovery progress rings and a simulated 6:00 PM WhatsApp preview.',
     bullets: [
-      'Daily recovery report & 90-day milestone bar',
+      'Today’s recovery summary & 90-day progress',
       'Interactive pain & walking Recharts analytics',
       'Simulated 6 PM WhatsApp digest preview',
     ],
@@ -221,10 +268,26 @@ const PORTAL_FLOW_NODES = [
 ];
 
 export const PortalFlowSection: React.FC = () => {
+  const prefersReduced = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(containerRef, { once: false, amount: 0.25 });
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [activeSeqIdx, setActiveSeqIdx] = useState<number>(0);
+
+  // Sequential card activation synced with workflow cadence when visible and idle
+  useEffect(() => {
+    if (prefersReduced || !inView || hoveredKey !== null) return;
+    const timer = window.setInterval(() => {
+      setActiveSeqIdx((prev) => (prev + 1) % PORTAL_FLOW_NODES.length);
+    }, 2400);
+    return () => window.clearInterval(timer);
+  }, [prefersReduced, inView, hoveredKey]);
+
+  const effectiveActiveKey =
+    hoveredKey ?? (!prefersReduced ? PORTAL_FLOW_NODES[activeSeqIdx]?.key : null);
 
   return (
-    <div className="relative mt-10">
+    <div ref={containerRef} className="relative mt-10">
       {/* Animated Connecting Line Layer (Desktop) */}
       <div className="pointer-events-none hidden lg:block">
         <svg
@@ -234,81 +297,107 @@ export const PortalFlowSection: React.FC = () => {
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="flowLineGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <linearGradient
+              id="flowLineGrad"
+              x1="0"
+              y1="0"
+              x2="1200"
+              y2="0"
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset="0%" stopColor="#178B83" />
               <stop offset="50%" stopColor="#102A43" />
               <stop offset="100%" stopColor="#178B83" />
             </linearGradient>
           </defs>
-          {/* Base subtle track */}
           <path
             d="M 160 28 H 1040"
             stroke="#CBD5E1"
             strokeWidth="2"
             strokeDasharray="6 6"
           />
-          {/* Animated drawing path */}
           <motion.path
             d="M 160 28 H 1040"
             stroke="url(#flowLineGrad)"
             strokeWidth="3"
             strokeLinecap="round"
-            initial={{ pathLength: 0, opacity: 0.4 }}
+            initial={prefersReduced ? false : { pathLength: 0, opacity: 0.4 }}
             whileInView={{ pathLength: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 1.1, ease: EASE_PREMIUM }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 1.0, ease: EASE_PREMIUM }}
           />
-          {/* Traveling signal pulse */}
-          <motion.circle
-            cy="28"
-            r="5"
-            fill="#178B83"
-            initial={{ cx: 160, opacity: 0 }}
-            whileInView={{
-              cx: [160, 600, 1040],
-              opacity: [0, 1, 1, 0],
-            }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 2.6,
-              repeat: Infinity,
-              repeatDelay: 1.2,
-              ease: 'easeInOut',
-            }}
-          />
-          {[160, 600, 1040].map((cx, idx) => (
-            <g key={cx}>
-              <circle cx={cx} cy="28" r="14" fill="#E6F4F1" stroke="#178B83" strokeWidth="2" />
-              <text
-                x={cx}
-                y="32"
-                textAnchor="middle"
-                fill="#102A43"
-                fontSize="11"
-                fontWeight="700"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                0{idx + 1}
-              </text>
-            </g>
-          ))}
+          {!prefersReduced && (
+            <motion.circle
+              cy="28"
+              r="5"
+              fill="#178B83"
+              animate={{
+                cx: [160, 600, 1040],
+                opacity: [0, 1, 1, 0],
+              }}
+              transition={{
+                duration: 2.6,
+                repeat: Infinity,
+                repeatDelay: 0.9,
+                ease: 'easeInOut',
+              }}
+            />
+          )}
+          {[160, 600, 1040].map((cx, idx) => {
+            const nodeKey = PORTAL_FLOW_NODES[idx].key;
+            const nodeActive = effectiveActiveKey === nodeKey;
+            return (
+              <g key={cx}>
+                <motion.circle
+                  cx={cx}
+                  cy="28"
+                  r="14"
+                  animate={{
+                    fill: nodeActive ? '#178B83' : '#E6F4F1',
+                    scale: nodeActive && !prefersReduced ? 1.12 : 1,
+                  }}
+                  transition={{ duration: 0.25, ease: EASE_PREMIUM }}
+                  stroke="#178B83"
+                  strokeWidth="2"
+                />
+                <text
+                  x={cx}
+                  y="32"
+                  textAnchor="middle"
+                  fill={nodeActive ? '#FFFFFF' : '#102A43'}
+                  fontSize="11"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  0{idx + 1}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       </div>
 
-      {/* Three Interactive Staggered Portal Cards */}
+      {/* Three Interactive Sequential Portal Cards */}
       <StaggerGrid className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {PORTAL_FLOW_NODES.map((node) => {
           const Icon = node.icon;
-          const isHovered = hoveredKey === node.key;
+          const isActive = effectiveActiveKey === node.key;
           return (
             <StaggerItem key={node.key}>
               <motion.div
                 onHoverStart={() => setHoveredKey(node.key)}
                 onHoverEnd={() => setHoveredKey(null)}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.22, ease: EASE_PREMIUM }}
-                className={`card-surface flex h-full flex-col justify-between p-7 transition-colors ${
-                  isHovered ? 'border-teal-400/80 shadow-saas-md' : ''
+                whileHover={prefersReduced ? undefined : { y: -4 }}
+                animate={
+                  !prefersReduced && isActive
+                    ? { y: -2 }
+                    : { y: 0 }
+                }
+                transition={{ duration: 0.24, ease: EASE_PREMIUM }}
+                className={`card-surface flex h-full flex-col justify-between p-7 transition-all duration-200 ${
+                  isActive
+                    ? 'border-teal-500/80 ring-2 ring-teal-500/15 shadow-saas-md'
+                    : ''
                 }`}
               >
                 <div>
@@ -319,7 +408,11 @@ export const PortalFlowSection: React.FC = () => {
                       <Icon className="h-3.5 w-3.5" />
                       {node.badge}
                     </span>
-                    <span className="font-mono text-xs font-bold text-slate-400">
+                    <span
+                      className={`font-mono text-xs font-bold transition-colors ${
+                        isActive ? 'text-teal-700' : 'text-slate-400'
+                      }`}
+                    >
                       STEP {node.step}
                     </span>
                   </div>

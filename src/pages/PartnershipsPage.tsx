@@ -4,12 +4,10 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
-  Loader2,
   QrCode,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/shared/PageHeader';
 import { StatusBanner } from '../components/shared/StatusBanner';
 import {
@@ -17,6 +15,14 @@ import {
   StaggerGrid,
   StaggerItem,
 } from '../components/motion/MotionPrimitives';
+import {
+  Button,
+  ButtonLink,
+  Card,
+  Container,
+  Input,
+  Select,
+} from '../components/ui';
 
 export const PartnershipsPage: React.FC = () => {
   const [hospitalName, setHospitalName] = useState('');
@@ -24,6 +30,11 @@ export const PartnershipsPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [monthlySurgeries, setMonthlySurgeries] = useState('25–50');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{
+    hospitalName?: string;
+    contactPerson?: string;
+    email?: string;
+  }>({});
   const [status, setStatus] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -31,7 +42,13 @@ export const PartnershipsPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!hospitalName.trim() || !contactPerson.trim() || !email.includes('@')) {
+    const errs: typeof fieldErrors = {};
+    if (!hospitalName.trim()) errs.hospitalName = 'Hospital name is required.';
+    if (!contactPerson.trim()) errs.contactPerson = 'Coordinator name is required.';
+    if (!email.includes('@')) errs.email = 'Please enter a valid work email.';
+
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
       setStatus({
         type: 'error',
         message:
@@ -43,6 +60,7 @@ export const PartnershipsPage: React.FC = () => {
     setSubmitting(true);
     setTimeout(() => {
       setSubmitting(false);
+      setFieldErrors({});
       setStatus({
         type: 'success',
         message: `Simulated pilot request logged for ${hospitalName} (${monthlySurgeries} monthly ortho discharges). In this academic MVP demo, no external CRM or hospital server is connected.`,
@@ -50,7 +68,7 @@ export const PartnershipsPage: React.FC = () => {
       setHospitalName('');
       setContactPerson('');
       setEmail('');
-    }, 280);
+    }, 220);
   };
 
   return (
@@ -60,13 +78,13 @@ export const PartnershipsPage: React.FC = () => {
         title="Partner with RehabGuard at Orthopedic Discharge"
         subtitle="Turn post-discharge uncertainty into structured recovery outcomes without adding EMR integration complexity or nursing burden."
       >
-        <Link to="/clinician" className="btn-primary">
+        <ButtonLink to="/clinician" variant="primary" size="md">
           Inspect Clinician Console
           <ArrowRight className="h-4 w-4" />
-        </Link>
+        </ButtonLink>
       </PageHeader>
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
+      <Container className="space-y-12 py-16">
         <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[
             {
@@ -88,23 +106,25 @@ export const PartnershipsPage: React.FC = () => {
             const Icon = card.icon;
             return (
               <StaggerItem key={card.title}>
-                <div className="card-surface card-hover group h-full p-7">
+                <Card interactive padding="lg" className="group h-full">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-200/70 transition-transform duration-200 group-hover:scale-105">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h2 className="mt-4 text-lg font-bold text-navy-900">{card.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.desc}</p>
-                </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
+                    {card.desc}
+                  </p>
+                </Card>
               </StaggerItem>
             );
           })}
         </StaggerGrid>
 
         <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="card-surface space-y-6 p-7 lg:col-span-6">
+          <Card padding="lg" className="space-y-6 lg:col-span-6">
             <div className="flex items-center gap-2.5">
               <ClipboardList className="h-5 w-5 text-teal-600" />
-              <h2 className="text-xl font-bold text-navy-900">
+              <h2 className="type-h3 text-navy-900">
                 30-Day Orthopedic Ward Pilot Blueprint
               </h2>
             </div>
@@ -134,12 +154,12 @@ export const PartnershipsPage: React.FC = () => {
                   key={step.week}
                   className="flex gap-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4"
                 >
-                  <span className="h-fit rounded-lg bg-navy-900 px-2.5 py-1 font-mono text-xs font-bold text-teal-300">
+                  <span className="h-fit rounded-lg bg-navy-900 px-2.5 py-1 font-mono text-xs font-bold text-teal-200">
                     {step.week}
                   </span>
                   <div>
                     <h3 className="text-sm font-bold text-navy-900">{step.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
                       {step.detail}
                     </p>
                   </div>
@@ -151,77 +171,72 @@ export const PartnershipsPage: React.FC = () => {
               <CheckCircle2 className="h-4 w-4" />
               Designed for B2B2C distribution at ₹4,000 average 90-day bundle pricing
             </div>
-          </div>
+          </Card>
 
-          <div className="card-surface p-7 lg:col-span-6">
+          <Card padding="lg" className="lg:col-span-6">
             <div className="mb-5 flex items-center gap-2.5">
               <Building2 className="h-5 w-5 text-teal-600" />
               <div>
-                <h2 className="text-xl font-bold text-navy-900">
+                <h2 className="type-h3 text-navy-900">
                   Simulate Hospital Pilot Inquiry
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#64748B]">
                   Demo workflow for hospital administrator &amp; orthopedic HOD evaluation
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Hospital / Orthopedic Center Name *
-                </label>
-                <input
+              <Input
+                label="Hospital / Orthopedic Center Name *"
+                type="text"
+                value={hospitalName}
+                error={fieldErrors.hospitalName}
+                onChange={(e) => {
+                  setHospitalName(e.target.value);
+                  if (fieldErrors.hospitalName)
+                    setFieldErrors((f) => ({ ...f, hospitalName: undefined }));
+                }}
+                placeholder="e.g., Apex Orthopedic Institute"
+              />
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Input
+                  label="Lead Surgeon / Coordinator *"
                   type="text"
-                  value={hospitalName}
-                  onChange={(e) => setHospitalName(e.target.value)}
-                  placeholder="e.g., Apex Orthopedic Institute"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  value={contactPerson}
+                  error={fieldErrors.contactPerson}
+                  onChange={(e) => {
+                    setContactPerson(e.target.value);
+                    if (fieldErrors.contactPerson)
+                      setFieldErrors((f) => ({ ...f, contactPerson: undefined }));
+                  }}
+                  placeholder="e.g., Dr. R. Deshmukh"
+                />
+                <Input
+                  label="Work Email *"
+                  type="email"
+                  value={email}
+                  error={fieldErrors.email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email)
+                      setFieldErrors((f) => ({ ...f, email: undefined }));
+                  }}
+                  placeholder="ortho@hospital.example"
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Lead Surgeon / Coordinator *
-                  </label>
-                  <input
-                    type="text"
-                    value={contactPerson}
-                    onChange={(e) => setContactPerson(e.target.value)}
-                    placeholder="e.g., Dr. R. Deshmukh"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Work Email *
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ortho@hospital.example"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Monthly Orthopedic Discharges
-                </label>
-                <select
-                  value={monthlySurgeries}
-                  onChange={(e) => setMonthlySurgeries(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-500 focus:outline-none"
-                >
-                  <option value="10–25">10–25 surgeries / month</option>
-                  <option value="25–50">25–50 surgeries / month</option>
-                  <option value="50–100">50–100 surgeries / month</option>
-                  <option value="100+">100+ surgeries / month</option>
-                </select>
-              </div>
+              <Select
+                label="Monthly Orthopedic Discharges"
+                value={monthlySurgeries}
+                onChange={(e) => setMonthlySurgeries(e.target.value)}
+              >
+                <option value="10–25">10–25 surgeries / month</option>
+                <option value="25–50">25–50 surgeries / month</option>
+                <option value="50–100">50–100 surgeries / month</option>
+                <option value="100+">100+ surgeries / month</option>
+              </Select>
 
               {status && (
                 <StatusBanner
@@ -236,27 +251,14 @@ export const PartnershipsPage: React.FC = () => {
                 />
               )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-primary w-full py-3"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Logging Pilot Request...
-                  </>
-                ) : (
-                  <>
-                    Submit Demo Pilot Inquiry
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
+              <Button type="submit" loading={submitting} fullWidth size="lg">
+                Submit Demo Pilot Inquiry
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </form>
-          </div>
+          </Card>
         </RevealSection>
-      </div>
+      </Container>
     </div>
   );
 };

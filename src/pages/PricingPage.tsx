@@ -118,7 +118,7 @@ export const PricingPage: React.FC = () => {
 
           {/* Tier 3: Hospital B2B2C */}
           <StaggerItem className="flex">
-            <div className="card-surface card-hover flex w-full flex-col justify-between bg-navy-900 p-7 text-white">
+            <div className="flex w-full flex-col justify-between rounded-2xl border border-navy-800 bg-navy-900 p-7 text-white shadow-saas-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-saas-lg">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-teal-300">
                 <Building2 className="h-3.5 w-3.5" />
@@ -242,6 +242,42 @@ export const PricingPage: React.FC = () => {
             </div>
           </div>
         </section>
+        </RevealSection>
+
+        {/* Plan Comparison Table */}
+        <RevealSection>
+          <section className="card-surface overflow-hidden">
+            <div className="border-b border-slate-100 px-6 py-4">
+              <h3 className="text-lg font-extrabold text-navy-900">
+                Bundle vs. Continuity Feature Comparison
+              </h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">Capability</th>
+                    <th className="px-6 py-3">90-Day Bundle (₹4,000)</th>
+                    <th className="px-6 py-3">Continuity (₹499–999/mo)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                  {[
+                    ['No-Login Caregiver QR Access', 'Included (Days 1–90)', 'Continued'],
+                    ['Clinician RAG Triage & Alerts', 'Full Cohort Access', 'Monthly Check-In'],
+                    ['6:00 PM Family Digest Preview', 'Daily Simulated Summary', 'Weekly / Monthly'],
+                    ['Progressive Strength Routines', 'Phases 1–3 Core', 'Long-Term Mobility'],
+                  ].map(([cap, b, c]) => (
+                    <tr key={cap}>
+                      <td className="px-6 py-3.5 font-semibold text-navy-900">{cap}</td>
+                      <td className="px-6 py-3.5 text-teal-800 font-medium">{b}</td>
+                      <td className="px-6 py-3.5 text-slate-600">{c}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </RevealSection>
       </div>
     </div>

@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0a1628;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shadow-saas-xs {
+    box-shadow: 0 1px 2px 0 rgba(10, 22, 40, 0.04);
+  }
+
+  .shadow-saas-sm {
+    box-shadow: 0 1px 3px 0 rgba(10, 22, 40, 0.05), 0 1px 2px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .shadow-saas-md {
+    box-shadow: 0 8px 24px -4px rgba(10, 22, 40, 0.08), 0 2px 6px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .shadow-saas-lg {
+    box-shadow: 0 20px 40px -12px rgba(10, 22, 40, 0.14), 0 4px 12px -2px rgba(10, 22, 40, 0.05);
+  }
+
+  .card-surface {
+    @apply rounded-2xl border border-slate-200/80 bg-white transition-all duration-200;
+    box-shadow: 0 1px 3px 0 rgba(10, 22, 40, 0.05), 0 1px 2px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(94, 234, 212, 0.8);
+    box-shadow: 0 8px 24px -4px rgba(10, 22, 40, 0.08), 0 2px 6px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .glass-header {
+    @apply border-b border-slate-200/75 bg-white/80 backdrop-blur-xl;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 1px 3px 0 rgba(10, 22, 40, 0.05), 0 1px 2px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 8px 24px -4px rgba(10, 22, 40, 0.08), 0 2px 6px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-700/40 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 1px 3px 0 rgba(10, 22, 40, 0.05), 0 1px 2px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .btn-navy:hover {
+    box-shadow: 0 8px 24px -4px rgba(10, 22, 40, 0.08), 0 2px 6px -1px rgba(10, 22, 40, 0.04);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-navy-900 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 1px 2px 0 rgba(10, 22, 40, 0.04);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 800px 100%;
+    animation: shimmer 1.6s infinite linear;
+  }
+}

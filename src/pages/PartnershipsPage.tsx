@@ -12,6 +12,11 @@ import {
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/shared/PageHeader';
 import { StatusBanner } from '../components/shared/StatusBanner';
+import {
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/motion/MotionPrimitives';
 
 export const PartnershipsPage: React.FC = () => {
   const [hospitalName, setHospitalName] = useState('');
@@ -62,7 +67,7 @@ export const PartnershipsPage: React.FC = () => {
       </PageHeader>
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[
             {
               icon: QrCode,
@@ -82,18 +87,20 @@ export const PartnershipsPage: React.FC = () => {
           ].map((card) => {
             const Icon = card.icon;
             return (
-              <div key={card.title} className="card-surface card-hover p-7">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-200/70">
-                  <Icon className="h-5 w-5" />
+              <StaggerItem key={card.title}>
+                <div className="card-surface card-hover group h-full p-7">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-200/70 transition-transform duration-200 group-hover:scale-105">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h2 className="mt-4 text-lg font-bold text-navy-900">{card.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.desc}</p>
                 </div>
-                <h2 className="mt-4 text-lg font-bold text-navy-900">{card.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.desc}</p>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGrid>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="card-surface space-y-6 p-7 lg:col-span-6">
             <div className="flex items-center gap-2.5">
               <ClipboardList className="h-5 w-5 text-teal-600" />
@@ -248,7 +255,7 @@ export const PartnershipsPage: React.FC = () => {
               </button>
             </form>
           </div>
-        </div>
+        </RevealSection>
       </div>
     </div>
   );

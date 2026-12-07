@@ -13,6 +13,11 @@ import {
 import { PageHeader } from '../components/shared/PageHeader';
 import { QrCard } from '../components/shared/QrCard';
 import { useClinicalStore } from '../lib/clinicalStore';
+import {
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/motion/MotionPrimitives';
 
 const STEPS = [
   {
@@ -63,42 +68,41 @@ export const HowItWorksPage: React.FC = () => {
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         {/* 4-Step Pipeline */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.step}
-                className="card-surface card-hover flex flex-col justify-between p-6"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-teal-700">
-                      STEP {item.step}
-                    </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                      <Icon className="h-5 w-5" />
+              <StaggerItem key={item.step}>
+                <div className="card-surface card-hover group flex h-full flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-teal-700">
+                        STEP {item.step}
+                      </span>
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition-transform duration-200 group-hover:scale-105">
+                        <Icon className="h-5 w-5" />
+                      </div>
                     </div>
+                    <h3 className="mt-4 text-lg font-bold text-navy-900">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {item.desc}
+                    </p>
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-navy-900">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {item.desc}
-                  </p>
+                  <Link
+                    to={item.to}
+                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-800"
+                  >
+                    {item.linkLabel}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  </Link>
                 </div>
-                <Link
-                  to={item.to}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-800"
-                >
-                  {item.linkLabel}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGrid>
 
         {/* RAG Rules Table + Live QR Card */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="card-surface p-6 lg:col-span-7">
             <div className="mb-4 flex items-center gap-2.5">
               <Stethoscope className="h-5 w-5 text-teal-600" />
@@ -156,7 +160,7 @@ export const HowItWorksPage: React.FC = () => {
           <div className="space-y-4 lg:col-span-5">
             {demoPatient && <QrCard patient={demoPatient} />}
           </div>
-        </div>
+        </RevealSection>
       </div>
     </div>
   );

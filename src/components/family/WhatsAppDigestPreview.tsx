@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCheck, Loader2, MessageCircle, Send, ShieldAlert } from 'lucide-react';
 import { Patient, RagStatus } from '../../types/clinical';
 import { buildWhatsAppDigest } from '../../lib/digestFormatter';
 import { StatusBanner } from '../shared/StatusBanner';
+import { EASE_PREMIUM } from '../motion/MotionPrimitives';
 
 interface WhatsAppDigestPreviewProps {
   patient: Patient;
@@ -53,7 +55,6 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
       </div>
 
       <div className="space-y-4 p-5">
-        {/* Segmented Scenario Toggle */}
         <div>
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Digest Scenario
@@ -66,27 +67,34 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
                 { key: 'amber', label: 'Amber Day' },
                 { key: 'red', label: 'Red Day' },
               ] as const
-            ).map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => {
-                  setPreviewOverride(opt.key);
-                  setSimulatedToast(null);
-                }}
-                className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
-                  previewOverride === opt.key
-                    ? 'bg-white text-teal-700 shadow-saas-xs'
-                    : 'text-slate-600 hover:text-navy-900'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            ).map((opt) => {
+              const active = previewOverride === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => {
+                    setPreviewOverride(opt.key);
+                    setSimulatedToast(null);
+                  }}
+                  className={`relative rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                    active ? 'text-teal-700' : 'text-slate-600 hover:text-navy-900'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="digest-scenario-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-saas-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* WhatsApp Chat Mock Frame */}
         <div className="rounded-2xl border border-slate-200/80 bg-[#efeae2] p-4 shadow-inner">
           <div className="mb-3 flex items-center justify-between rounded-xl bg-[#075e54] px-3.5 py-2.5 text-white shadow-sm">
             <div className="flex items-center gap-2.5">
@@ -105,47 +113,56 @@ export const WhatsAppDigestPreview: React.FC<WhatsAppDigestPreviewProps> = ({
             </span>
           </div>
 
-          <div className="max-w-md rounded-2xl rounded-tl-sm bg-white p-4 text-xs leading-relaxed text-slate-800 shadow-saas-sm animate-fade-in">
-            <p className="font-bold text-navy-900">RehabGuard 6 PM Recovery Digest</p>
-            <p className="mt-0.5 text-slate-600">
-              Patient: <strong className="text-navy-900">{patient.name}</strong> (Day{' '}
-              {patient.postOpDay} of 90 • {patient.surgeryType})
-            </p>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${patient.id}-${previewOverride}-${digest.statusTag}`}
+              initial={{ opacity: 0, y: 6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: EASE_PREMIUM }}
+              className="max-w-md rounded-2xl rounded-tl-sm bg-white p-4 text-xs leading-relaxed text-slate-800 shadow-saas-sm"
+            >
+              <p className="font-bold text-navy-900">RehabGuard 6 PM Recovery Digest</p>
+              <p className="mt-0.5 text-slate-600">
+                Patient: <strong className="text-navy-900">{patient.name}</strong> (Day{' '}
+                {patient.postOpDay} of 90 • {patient.surgeryType})
+              </p>
 
-            <div className="my-2.5 rounded-xl bg-slate-50 px-3 py-2 font-semibold text-navy-900 border border-slate-100">
-              {digest.statusTag}
-            </div>
+              <div className="my-2.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 font-semibold text-navy-900">
+                {digest.statusTag}
+              </div>
 
-            <ul className="space-y-1.5 text-slate-700 tabular-nums">
-              {digest.metricsLines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
+              <ul className="space-y-1.5 text-slate-700 tabular-nums">
+                {digest.metricsLines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
 
-            <p className="mt-3 border-t border-slate-100 pt-2.5 text-slate-600">
-              {digest.clinicalNoteLine}
-            </p>
+              <p className="mt-3 border-t border-slate-100 pt-2.5 text-slate-600">
+                {digest.clinicalNoteLine}
+              </p>
 
-            <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400">
-              <span>{digest.footerLine}</span>
-              <span className="inline-flex items-center gap-1 text-sky-600">
-                {digest.timestamp}
-                <CheckCheck className="h-3.5 w-3.5" />
-              </span>
-            </div>
-          </div>
+              <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400">
+                <span>{digest.footerLine}</span>
+                <span className="inline-flex items-center gap-1 text-sky-600">
+                  {digest.timestamp}
+                  <CheckCheck className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldAlert className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-500" />
             Simulated preview only — no live WhatsApp Business API connected.
           </p>
           <button
             type="button"
             disabled={simulating}
             onClick={handleSimulateSend}
-            className="btn-primary py-2 text-xs shrink-0"
+            className="btn-primary shrink-0 py-2 text-xs"
           >
             {simulating ? (
               <>

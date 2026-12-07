@@ -17,6 +17,11 @@ import { StatusBanner } from '../components/shared/StatusBanner';
 import { DashboardSkeleton } from '../components/shared/Skeleton';
 import { RecoveryProgressChart } from '../components/analytics/RecoveryProgressChart';
 import { WhatsAppDigestPreview } from '../components/family/WhatsAppDigestPreview';
+import {
+  AnimatedCounter,
+  AnimatedProgressBar,
+  RevealSection,
+} from '../components/motion/MotionPrimitives';
 
 export const FamilyDashboardPage: React.FC = () => {
   const { token } = useParams<{ token?: string }>();
@@ -60,7 +65,6 @@ export const FamilyDashboardPage: React.FC = () => {
       }
     >
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Patient Switcher Bar */}
         <div className="card-surface flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Sample Family Views:
@@ -71,7 +75,7 @@ export const FamilyDashboardPage: React.FC = () => {
                 key={p.id}
                 type="button"
                 onClick={() => switchPatient(p.token)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
                   p.id === activePatient.id
                     ? 'border-teal-600 bg-teal-600 text-white shadow-saas-xs'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -94,43 +98,42 @@ export const FamilyDashboardPage: React.FC = () => {
                 message={`The demo family token "${token}" was not recognized. Showing sample patient "${activePatient.name}" instead.`}
               />
             )}
-            {/* Summary Banner */}
-            <section className="card-surface p-6">
-              <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <RagBadge status={activePatient.ragStatus} />
-                    <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
-                      Day {activePatient.postOpDay} of 90-Day Recovery Bundle
-                    </span>
-                  </div>
-                  <h1 className="text-2xl font-extrabold text-navy-900">
-                    {activePatient.name}&apos;s Daily Recovery Report
-                  </h1>
-                  <p className="text-sm text-slate-600">
-                    {activePatient.surgeryType} • Caregiver:{' '}
-                    <strong className="text-navy-900">{activePatient.caregiverName}</strong>{' '}
-                    • PT: <strong className="text-navy-900">{activePatient.physiotherapistName}</strong>
-                  </p>
-                </div>
 
-                <div className="w-full max-w-xs space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">
-                  <div className="flex items-center justify-between text-xs font-bold text-navy-900">
-                    <span>90-Day Recovery Journey</span>
-                    <span className="font-mono text-teal-700 tabular-nums">{progressPct}%</span>
+            <RevealSection>
+              <section className="card-surface p-6">
+                <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <RagBadge status={activePatient.ragStatus} />
+                      <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                        Day {activePatient.postOpDay} of 90-Day Recovery Bundle
+                      </span>
+                    </div>
+                    <h1 className="text-2xl font-extrabold text-navy-900">
+                      {activePatient.name}&apos;s Daily Recovery Report
+                    </h1>
+                    <p className="text-sm text-slate-600">
+                      {activePatient.surgeryType} • Caregiver:{' '}
+                      <strong className="text-navy-900">{activePatient.caregiverName}</strong>{' '}
+                      • PT: <strong className="text-navy-900">{activePatient.physiotherapistName}</strong>
+                    </p>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-teal-500 to-teal-600 transition-all duration-500"
-                      style={{ width: `${progressPct}%` }}
-                    />
+
+                  <div className="w-full max-w-xs space-y-2 rounded-2xl border border-slate-200/80 bg-mint-50 p-4">
+                    <div className="flex items-center justify-between text-xs font-bold text-navy-900">
+                      <span>90-Day Recovery Journey</span>
+                      <span className="font-mono text-teal-700 tabular-nums">
+                        <AnimatedCounter value={progressPct} suffix="%" />
+                      </span>
+                    </div>
+                    <AnimatedProgressBar percent={progressPct} />
+                    <p className="text-[11px] leading-snug text-slate-500">
+                      Goal: {activePatient.targetMilestone}
+                    </p>
                   </div>
-                  <p className="text-[11px] leading-snug text-slate-500">
-                    Goal: {activePatient.targetMilestone}
-                  </p>
                 </div>
-              </div>
-            </section>
+              </section>
+            </RevealSection>
 
             {/* 3 KPI Cards */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -144,7 +147,7 @@ export const FamilyDashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900 tabular-nums">
-                  {adherence}%
+                  <AnimatedCounter value={adherence} suffix="%" />
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
                   {latestLog
@@ -163,13 +166,16 @@ export const FamilyDashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900 tabular-nums">
-                  {walkingMins}{' '}
+                  <AnimatedCounter value={walkingMins} />{' '}
                   <span className="text-base font-semibold text-slate-400">
                     / {activePatient.walkingTargetMinutes} mins
                   </span>
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Support: <strong className="text-navy-900">{latestLog?.mobilityAid ?? 'Walker'}</strong>
+                  Support:{' '}
+                  <strong className="text-navy-900">
+                    {latestLog?.mobilityAid ?? 'Walker'}
+                  </strong>
                 </p>
               </div>
 
@@ -187,7 +193,7 @@ export const FamilyDashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900 tabular-nums">
-                  {painNow}/10
+                  <AnimatedCounter value={painNow} suffix="/10" />
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
                   Swelling:{' '}

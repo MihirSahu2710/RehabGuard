@@ -2,6 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code2, GraduationCap, HeartPulse, LineChart } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
+import {
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/motion/MotionPrimitives';
 
 const TEAM_MEMBERS = [
   {
@@ -37,34 +42,37 @@ export const TeamPage: React.FC = () => {
       />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {TEAM_MEMBERS.map((member) => {
             const Icon = member.icon;
             return (
-              <div key={member.name} className="card-surface card-hover p-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-900 to-teal-700 font-bold text-white">
-                    {member.initials}
+              <StaggerItem key={member.name}>
+                <div className="card-surface card-hover group h-full p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-900 to-teal-700 font-bold text-white transition-transform duration-200 group-hover:scale-105">
+                      {member.initials}
+                    </div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                      <Icon className="h-4 w-4" />
+                    </div>
                   </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                    <Icon className="h-4 w-4" />
-                  </div>
+                  <h2 className="mt-5 text-lg font-extrabold text-navy-900">
+                    {member.name}
+                  </h2>
+                  <p className="mt-0.5 text-xs font-bold uppercase tracking-wide text-teal-700">
+                    {member.role}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                    {member.focus}
+                  </p>
                 </div>
-                <h2 className="mt-5 text-lg font-extrabold text-navy-900">
-                  {member.name}
-                </h2>
-                <p className="mt-0.5 text-xs font-bold uppercase tracking-wide text-teal-700">
-                  {member.role}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                  {member.focus}
-                </p>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGrid>
 
-        <section className="card-surface flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
+        <RevealSection>
+          <section className="card-surface flex flex-col justify-between gap-6 p-8 md:flex-row md:items-center">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700">
               <GraduationCap className="h-4 w-4" />
@@ -89,6 +97,7 @@ export const TeamPage: React.FC = () => {
             </Link>
           </div>
         </section>
+        </RevealSection>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Loader2, Mail, MapPin, PhoneCall, Send, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { StatusBanner } from '../components/shared/StatusBanner';
+import { RevealSection } from '../components/motion/MotionPrimitives';
 
 export const ContactPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -60,7 +61,7 @@ export const ContactPage: React.FC = () => {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <RevealSection className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
             <div className="card-surface space-y-5 p-6">
               <h2 className="text-lg font-extrabold text-navy-900">
@@ -207,7 +208,7 @@ export const ContactPage: React.FC = () => {
               </button>
             </form>
           </div>
-        </div>
+        </RevealSection>
       </div>
     </div>
   );

@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, CheckCircle2, Sparkles } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
+import {
+  AnimatedCounter,
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/motion/MotionPrimitives';
 
 export const PricingPage: React.FC = () => {
   const [monthlyDischarges, setMonthlyDischarges] = useState(40);
@@ -21,9 +27,10 @@ export const PricingPage: React.FC = () => {
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         {/* Pricing Tiers */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <StaggerGrid className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Tier 1: 90-Day Bundle */}
-          <div className="card-surface relative flex flex-col justify-between border-2 border-teal-500 p-7 shadow-md">
+          <StaggerItem className="flex">
+            <div className="card-surface card-hover relative flex w-full flex-col justify-between border-2 border-teal-500 p-7 shadow-md">
             <div>
               <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-3 py-1 text-xs font-bold text-white">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -64,10 +71,12 @@ export const PricingPage: React.FC = () => {
               Try Bundle Demo Flow
               <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
+            </div>
+          </StaggerItem>
 
           {/* Tier 2: Continuity Subscription */}
-          <div className="card-surface flex flex-col justify-between p-7">
+          <StaggerItem className="flex">
+            <div className="card-surface card-hover flex w-full flex-col justify-between p-7">
             <div>
               <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-navy-800">
                 Post-Day 90 Retention
@@ -104,10 +113,12 @@ export const PricingPage: React.FC = () => {
             <Link to="/family" className="btn-secondary mt-8 w-full">
               Explore Continuity View
             </Link>
-          </div>
+            </div>
+          </StaggerItem>
 
           {/* Tier 3: Hospital B2B2C */}
-          <div className="card-surface flex flex-col justify-between bg-navy-900 p-7 text-white">
+          <StaggerItem className="flex">
+            <div className="card-surface card-hover flex w-full flex-col justify-between bg-navy-900 p-7 text-white">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-teal-300">
                 <Building2 className="h-3.5 w-3.5" />
@@ -146,11 +157,13 @@ export const PricingPage: React.FC = () => {
               Request Hospital Pilot
               <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-        </div>
+            </div>
+          </StaggerItem>
+        </StaggerGrid>
 
         {/* Interactive B2B2C Unit Economics Simulator */}
-        <section className="card-surface p-8">
+        <RevealSection>
+          <section className="card-surface p-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-4 lg:col-span-6">
               <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
@@ -204,12 +217,12 @@ export const PricingPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
-              <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-5">
+              <div className="rounded-2xl border border-teal-200 bg-mint-100/70 p-5">
                 <p className="text-xs font-bold uppercase text-teal-800">
                   Monthly 90-Day Bundle GMV
                 </p>
-                <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900">
-                  ₹{bundleRevenue.toLocaleString('en-IN')}
+                <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900 tabular-nums">
+                  <AnimatedCounter value={bundleRevenue} prefix="₹" formatIndian />
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
                   {monthlyDischarges} discharges × ₹4,000 avg.
@@ -219,8 +232,8 @@ export const PricingPage: React.FC = () => {
                 <p className="text-xs font-bold uppercase text-navy-700">
                   Added Continuity MRR
                 </p>
-                <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900">
-                  ₹{monthlyContinuityRev.toLocaleString('en-IN')}
+                <p className="mt-2 font-mono text-3xl font-extrabold text-navy-900 tabular-nums">
+                  <AnimatedCounter value={monthlyContinuityRev} prefix="₹" formatIndian />
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
                   {continuityPatients} continuing patients × ₹749 blended avg.
@@ -229,6 +242,7 @@ export const PricingPage: React.FC = () => {
             </div>
           </div>
         </section>
+        </RevealSection>
       </div>
     </div>
   );

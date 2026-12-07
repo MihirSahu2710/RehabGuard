@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   ArrowLeft,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useClinicalStore } from '../../lib/clinicalStore';
 import { BrandLogo } from '../shared/BrandLogo';
+import { EASE_PREMIUM } from '../motion/MotionPrimitives';
 
 interface PortalShellProps {
   portalName: string;
@@ -79,7 +81,6 @@ export const PortalShell: React.FC<PortalShellProps> = ({
   const SidebarContent = ({ mobile = false }: { mobile?: boolean }) => (
     <div className="flex h-full flex-col justify-between bg-navy-950 text-slate-300">
       <div>
-        {/* Brand Row */}
         <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
           <Link to="/" className="flex items-center text-white">
             <BrandLogo
@@ -115,7 +116,6 @@ export const PortalShell: React.FC<PortalShellProps> = ({
           )}
         </div>
 
-        {/* Workspace Switcher */}
         <div className="px-3 py-4">
           {(!collapsed || mobile) && (
             <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
@@ -132,22 +132,29 @@ export const PortalShell: React.FC<PortalShellProps> = ({
                   to={item.to}
                   onClick={() => setMobileDrawerOpen(false)}
                   title={item.label}
-                  className={`group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                  className={`group relative flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                     isActive
-                      ? 'bg-teal-600/20 text-teal-300 ring-1 ring-inset ring-teal-500/30'
+                      ? 'text-teal-300'
                       : 'text-slate-400 hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  {isActive && (
+                    <motion.span
+                      layoutId={mobile ? 'portal-active-mobile' : 'portal-active-desktop'}
+                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                      className="absolute inset-0 rounded-xl bg-teal-600/20 ring-1 ring-inset ring-teal-500/35"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5">
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${
+                      className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105 ${
                         isActive ? 'text-teal-400' : 'text-slate-400 group-hover:text-white'
                       }`}
                     />
                     {(!collapsed || mobile) && <span>{item.label}</span>}
                   </span>
                   {(!collapsed || mobile) && item.key === 'clinician' && openAlertsCount > 0 && (
-                    <span className="rounded-full bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
+                    <span className="relative z-10 rounded-full bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
                       {openAlertsCount}
                     </span>
                   )}
@@ -157,7 +164,6 @@ export const PortalShell: React.FC<PortalShellProps> = ({
           </nav>
         </div>
 
-        {/* Cohort Quick Switch */}
         {(!collapsed || mobile) && (
           <div className="border-t border-white/10 px-3 py-4">
             <div className="mb-2 flex items-center justify-between px-2">
@@ -201,7 +207,6 @@ export const PortalShell: React.FC<PortalShellProps> = ({
         )}
       </div>
 
-      {/* Bottom Controls */}
       <div className="border-t border-white/10 p-3 space-y-1.5">
         <Link
           to="/"
@@ -224,7 +229,6 @@ export const PortalShell: React.FC<PortalShellProps> = ({
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
       <aside
         className={`hidden shrink-0 border-r border-slate-200/80 transition-all duration-200 lg:block ${
           collapsed ? 'w-[72px]' : 'w-64'
@@ -235,22 +239,31 @@ export const PortalShell: React.FC<PortalShellProps> = ({
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm"
-            onClick={() => setMobileDrawerOpen(false)}
-          />
-          <div className="relative z-10 w-72 max-w-[85vw] animate-fade-in">
-            <SidebarContent mobile />
+      <AnimatePresence>
+        {mobileDrawerOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm"
+              onClick={() => setMobileDrawerOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.25, ease: EASE_PREMIUM }}
+              className="relative z-10 w-72 max-w-[85vw]"
+            >
+              <SidebarContent mobile />
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
-      {/* Workspace Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Workspace Bar */}
         <header className="sticky top-0 z-30 glass-header">
           <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 min-w-0">
@@ -283,7 +296,7 @@ export const PortalShell: React.FC<PortalShellProps> = ({
                 <button
                   type="button"
                   onClick={onSimulateRefresh}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-navy-900"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-navy-900 active:scale-95"
                   title="Preview loading skeleton state"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -295,9 +308,8 @@ export const PortalShell: React.FC<PortalShellProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 animate-fade-in">{children}</main>
+        <main className="flex-1">{children}</main>
 
-        {/* Consistent Workspace Footer */}
         <footer className="mt-10 border-t border-slate-200/80 bg-white/80 px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-xs text-slate-500 sm:flex-row">
             <div className="flex flex-wrap items-center justify-center gap-2">

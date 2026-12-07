@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   AlertTriangle,
@@ -22,6 +23,7 @@ import { QrCard } from '../components/shared/QrCard';
 import { RagBadge } from '../components/shared/RagBadge';
 import { StatusBanner } from '../components/shared/StatusBanner';
 import { DashboardSkeleton } from '../components/shared/Skeleton';
+import { AnimatedProgressBar, EASE_PREMIUM } from '../components/motion/MotionPrimitives';
 
 const RED_FLAG_OPTIONS: Array<{ id: RedFlagSymptom; label: string }> = [
   { id: 'fever', label: 'Fever (>100.4°F / 38°C)' },
@@ -194,8 +196,16 @@ export const CaregiverPortalPage: React.FC = () => {
             )}
 
             {/* Demo QR Simulator */}
-            {showQrDrawer && (
-              <section className="card-surface p-5 animate-slide-up">
+            <AnimatePresence>
+              {showQrDrawer && (
+                <motion.section
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.28, ease: EASE_PREMIUM }}
+                  className="card-surface overflow-hidden"
+                >
+                  <div className="p-5">
                 <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="text-base font-bold text-navy-900">
@@ -243,8 +253,10 @@ export const CaregiverPortalPage: React.FC = () => {
                     ))}
                   </div>
                 )}
-              </section>
-            )}
+                  </div>
+                </motion.section>
+              )}
+            </AnimatePresence>
 
             {/* Patient Context Hero */}
             <section className="card-surface overflow-hidden">
@@ -324,13 +336,14 @@ export const CaregiverPortalPage: React.FC = () => {
                     {activePatient.exercises.map((ex) => {
                       const checked = completedIds.includes(ex.id);
                       return (
-                        <button
+                        <motion.button
                           key={ex.id}
                           type="button"
+                          whileTap={{ scale: 0.99 }}
                           onClick={() => toggleExercise(ex.id)}
-                          className={`flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition-all duration-150 active:scale-[0.995] ${
+                          className={`flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition-all duration-150 ${
                             checked
-                              ? 'border-teal-500/80 bg-teal-50/70 shadow-saas-xs'
+                              ? 'border-teal-500/80 bg-mint-50 shadow-saas-xs'
                               : 'border-slate-200 bg-white hover:border-slate-300'
                           }`}
                         >
@@ -356,7 +369,7 @@ export const CaregiverPortalPage: React.FC = () => {
                               {ex.instructions}
                             </p>
                           </div>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -383,10 +396,10 @@ export const CaregiverPortalPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="mb-5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-teal-500 to-teal-600 transition-all duration-300"
-                      style={{ width: `${walkProgressPct}%` }}
+                  <div className="mb-5">
+                    <AnimatedProgressBar
+                      percent={walkProgressPct}
+                      trackClassName="bg-slate-100"
                     />
                   </div>
 

@@ -9,6 +9,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
+import {
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/motion/MotionPrimitives';
 
 export const AboutPage: React.FC = () => {
   return (
@@ -21,7 +26,7 @@ export const AboutPage: React.FC = () => {
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="card-surface space-y-4 p-8 lg:col-span-7">
+          <RevealSection className="card-surface space-y-4 p-8 lg:col-span-7">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
               Our Mission
             </span>
@@ -46,9 +51,9 @@ export const AboutPage: React.FC = () => {
               <strong>RehabGuard</strong> bridges that exact 30–90 day window using a
               three-portal coordination layer anchored at hospital discharge.
             </p>
-          </div>
+          </RevealSection>
 
-          <div className="space-y-4 lg:col-span-5">
+          <StaggerGrid className="space-y-4 lg:col-span-5">
             {[
               {
                 icon: ShieldCheck,
@@ -68,24 +73,27 @@ export const AboutPage: React.FC = () => {
             ].map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <div key={pillar.title} className="card-surface flex gap-4 p-5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                    <Icon className="h-5 w-5" />
+                <StaggerItem key={pillar.title}>
+                  <div className="card-surface card-hover flex gap-4 p-5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-navy-900">{pillar.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                        {pillar.desc}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-navy-900">{pillar.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      {pillar.desc}
-                    </p>
-                  </div>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGrid>
         </div>
 
         {/* Project Context Banner */}
-        <section className="rounded-2xl border border-slate-200 bg-navy-900 p-8 text-white">
+        <RevealSection>
+          <section className="rounded-2xl border border-slate-200 bg-navy-900 p-8 text-white">
           <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
             <div className="space-y-2 md:col-span-8">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300">
@@ -116,6 +124,7 @@ export const AboutPage: React.FC = () => {
             </div>
           </div>
         </section>
+        </RevealSection>
       </div>
     </div>
   );

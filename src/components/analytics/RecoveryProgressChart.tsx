@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Area,
   Bar,
@@ -121,28 +122,33 @@ export const RecoveryProgressChart: React.FC<RecoveryProgressChartProps> = ({
         </div>
 
         <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
-          <button
-            type="button"
-            onClick={() => setWindowSize('5d')}
-            className={`rounded-lg px-2.5 py-1 transition ${
-              windowSize === '5d'
-                ? 'bg-white text-navy-900 shadow-saas-xs'
-                : 'text-slate-500 hover:text-navy-900'
-            }`}
-          >
-            5 Days
-          </button>
-          <button
-            type="button"
-            onClick={() => setWindowSize('all')}
-            className={`rounded-lg px-2.5 py-1 transition ${
-              windowSize === 'all'
-                ? 'bg-white text-navy-900 shadow-saas-xs'
-                : 'text-slate-500 hover:text-navy-900'
-            }`}
-          >
-            10 Days
-          </button>
+          {(
+            [
+              { key: '5d', label: '5 Days' },
+              { key: 'all', label: '10 Days' },
+            ] as const
+          ).map((opt) => {
+            const active = windowSize === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setWindowSize(opt.key)}
+                className={`relative rounded-lg px-2.5 py-1 transition ${
+                  active ? 'text-navy-900' : 'text-slate-500 hover:text-navy-900'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="chart-window-pill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-white shadow-saas-xs"
+                  />
+                )}
+                <span className="relative z-10">{opt.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

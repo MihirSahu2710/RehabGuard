@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   AlertTriangle,
@@ -26,6 +27,11 @@ import { StatusBanner } from '../components/shared/StatusBanner';
 import { EmptyState } from '../components/shared/EmptyState';
 import { ChartSkeleton, DashboardSkeleton } from '../components/shared/Skeleton';
 import { RecoveryProgressChart } from '../components/analytics/RecoveryProgressChart';
+import {
+  AnimatedCounter,
+  AnimatedProgressBar,
+  EASE_PREMIUM,
+} from '../components/motion/MotionPrimitives';
 
 const SURGERY_OPTIONS: SurgeryType[] = [
   'Total Knee Replacement (TKR)',
@@ -224,7 +230,7 @@ export const ClinicianDashboardPage: React.FC = () => {
           <>
             {/* KPI Strip */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-              <div className="card-surface p-4.5 p-4">
+              <div className="card-surface card-hover p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     Active Cohort
@@ -232,12 +238,12 @@ export const ClinicianDashboardPage: React.FC = () => {
                   <Users className="h-4 w-4 text-slate-400" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-extrabold text-navy-900 tabular-nums">
-                  {patients.length}
+                  <AnimatedCounter value={patients.length} />
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500">Days 1–90 post-op</p>
               </div>
 
-              <div className="card-surface border-rose-200/80 bg-rose-50/40 p-4">
+              <div className="card-surface card-hover border-rose-200/80 bg-rose-50/40 p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
                     Red • Urgent
@@ -245,12 +251,12 @@ export const ClinicianDashboardPage: React.FC = () => {
                   <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-extrabold text-rose-700 tabular-nums">
-                  {redCount}
+                  <AnimatedCounter value={redCount} />
                 </p>
                 <p className="mt-0.5 text-[11px] text-rose-600">Immediate call needed</p>
               </div>
 
-              <div className="card-surface border-amber-200/80 bg-amber-50/40 p-4">
+              <div className="card-surface card-hover border-amber-200/80 bg-amber-50/40 p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
                     Amber • Monitor
@@ -258,12 +264,12 @@ export const ClinicianDashboardPage: React.FC = () => {
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-extrabold text-amber-700 tabular-nums">
-                  {amberCount}
+                  <AnimatedCounter value={amberCount} />
                 </p>
                 <p className="mt-0.5 text-[11px] text-amber-700">Physio review queued</p>
               </div>
 
-              <div className="card-surface border-emerald-200/80 bg-emerald-50/40 p-4">
+              <div className="card-surface card-hover border-emerald-200/80 bg-emerald-50/40 p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                     Green • On Track
@@ -271,12 +277,12 @@ export const ClinicianDashboardPage: React.FC = () => {
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-extrabold text-emerald-700 tabular-nums">
-                  {greenCount}
+                  <AnimatedCounter value={greenCount} />
                 </p>
                 <p className="mt-0.5 text-[11px] text-emerald-600">Milestones met</p>
               </div>
 
-              <div className="card-surface col-span-2 p-4 lg:col-span-1">
+              <div className="card-surface card-hover col-span-2 p-4 lg:col-span-1">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     Avg Adherence
@@ -284,7 +290,7 @@ export const ClinicianDashboardPage: React.FC = () => {
                   <Activity className="h-4 w-4 text-teal-600" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-extrabold text-teal-700 tabular-nums">
-                  {avgAdherence}%
+                  <AnimatedCounter value={avgAdherence} suffix="%" />
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500">Prescribed routines</p>
               </div>
@@ -302,20 +308,30 @@ export const ClinicianDashboardPage: React.FC = () => {
                         { key: 'amber', label: `Amber (${amberCount})` },
                         { key: 'green', label: `Green (${greenCount})` },
                       ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => setRagFilter(tab.key)}
-                        className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                          ragFilter === tab.key
-                            ? 'bg-white text-navy-900 shadow-saas-xs'
-                            : 'text-slate-600 hover:text-navy-900'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+                    ).map((tab) => {
+                      const active = ragFilter === tab.key;
+                      return (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setRagFilter(tab.key)}
+                          className={`relative rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                            active
+                              ? 'text-navy-900'
+                              : 'text-slate-600 hover:text-navy-900'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="clinician-rag-pill"
+                              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                              className="absolute inset-0 rounded-lg bg-white shadow-saas-xs"
+                            />
+                          )}
+                          <span className="relative z-10">{tab.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <div className="relative">
@@ -438,10 +454,11 @@ export const ClinicianDashboardPage: React.FC = () => {
                                 </td>
                                 <td className="px-4 py-3.5">
                                   <div className="flex items-center gap-2">
-                                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
-                                      <div
-                                        className="h-full rounded-full bg-teal-600 transition-all"
-                                        style={{ width: `${adherence}%` }}
+                                    <div className="w-16">
+                                      <AnimatedProgressBar
+                                        percent={adherence}
+                                        heightClassName="h-1.5"
+                                        barClassName="bg-teal-600"
                                       />
                                     </div>
                                     <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
@@ -755,9 +772,22 @@ export const ClinicianDashboardPage: React.FC = () => {
       </div>
 
       {/* Enroll Modal */}
-      {showEnrollModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-saas-lg animate-slide-up">
+      <AnimatePresence>
+        {showEnrollModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: EASE_PREMIUM }}
+              className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-saas-lg"
+            >
             <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-lg font-bold text-navy-900">
@@ -875,9 +905,10 @@ export const ClinicianDashboardPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </PortalShell>
   );
 };

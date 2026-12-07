@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ClinicalProvider } from './lib/clinicalStore';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { LoadingScreen } from './components/shared/LoadingScreen';
+import { EASE_PREMIUM } from './components/motion/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { HowItWorksPage } from './pages/HowItWorksPage';
@@ -36,23 +38,32 @@ function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       {!isPortalRoute && <Navbar />}
-      <main key={pathname} className="flex-1 animate-fade-in">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route path="/caregiver" element={<CaregiverPortalPage />} />
-          <Route path="/c/:token" element={<CaregiverPortalPage />} />
-          <Route path="/clinician" element={<ClinicianDashboardPage />} />
-          <Route path="/family" element={<FamilyDashboardPage />} />
-          <Route path="/f/:token" element={<FamilyDashboardPage />} />
-          <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/partnerships" element={<PartnershipsPage />} />
-          <Route path="/team" element={<TeamPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={pathname}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.22, ease: EASE_PREMIUM }}
+          className="flex-1"
+        >
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
+            <Route path="/caregiver" element={<CaregiverPortalPage />} />
+            <Route path="/c/:token" element={<CaregiverPortalPage />} />
+            <Route path="/clinician" element={<ClinicianDashboardPage />} />
+            <Route path="/family" element={<FamilyDashboardPage />} />
+            <Route path="/f/:token" element={<FamilyDashboardPage />} />
+            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/partnerships" element={<PartnershipsPage />} />
+            <Route path="/team" element={<TeamPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </motion.main>
+      </AnimatePresence>
       {!isPortalRoute && <Footer />}
     </div>
   );
@@ -64,8 +75,8 @@ export function App() {
   );
 
   useEffect(() => {
-    const t1 = setTimeout(() => setBootPhase('exiting'), 350);
-    const t2 = setTimeout(() => setBootPhase('ready'), 650);
+    const t1 = setTimeout(() => setBootPhase('exiting'), 340);
+    const t2 = setTimeout(() => setBootPhase('ready'), 620);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -73,15 +84,17 @@ export function App() {
   }, []);
 
   return (
-    <ClinicalProvider>
-      {bootPhase !== 'ready' && (
-        <LoadingScreen exiting={bootPhase === 'exiting'} />
-      )}
-      <BrowserRouter>
-        <ScrollToTop />
-        <AppLayout />
-      </BrowserRouter>
-    </ClinicalProvider>
+    <MotionConfig reducedMotion="user">
+      <ClinicalProvider>
+        {bootPhase !== 'ready' && (
+          <LoadingScreen exiting={bootPhase === 'exiting'} />
+        )}
+        <BrowserRouter>
+          <ScrollToTop />
+          <AppLayout />
+        </BrowserRouter>
+      </ClinicalProvider>
+    </MotionConfig>
   );
 }
 

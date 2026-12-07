@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Activity,
   Award,
+  CalendarDays,
   CheckCircle2,
+  Clock,
   Footprints,
   HeartPulse,
   QrCode,
@@ -21,6 +23,8 @@ import {
   AnimatedCounter,
   AnimatedProgressBar,
   RevealSection,
+  StaggerGrid,
+  StaggerItem,
 } from '../components/motion/MotionPrimitives';
 
 export const FamilyDashboardPage: React.FC = () => {
@@ -251,6 +255,129 @@ export const FamilyDashboardPage: React.FC = () => {
                 <WhatsAppDigestPreview patient={activePatient} />
               </div>
             </div>
+
+            {/* Family Recovery Timeline (90-Day Phases & Recent Check-Ins) */}
+            <RevealSection>
+              <section className="card-surface p-6">
+                <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-mint-100 text-teal-700">
+                      <CalendarDays className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-navy-900">
+                        90-Day Recovery Timeline
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Phased orthopedic milestones &amp; latest caregiver check-ins
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-teal-700">
+                    Current: Day {activePatient.postOpDay} of 90
+                  </span>
+                </div>
+
+                {/* 3 Recovery Phases */}
+                <StaggerGrid className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {[
+                    {
+                      phase: 'Phase 1 • Days 1–14',
+                      title: 'Acute Protection & Circulation',
+                      desc: 'Swelling control, ankle pumps, safe bed-to-walker transfers.',
+                      active: activePatient.postOpDay <= 14,
+                      completed: activePatient.postOpDay > 14,
+                    },
+                    {
+                      phase: 'Phase 2 • Days 15–45',
+                      title: 'Guided Mobility & Range',
+                      desc: 'Progressive walking minutes, knee/hip flexion milestones, reduced pain.',
+                      active:
+                        activePatient.postOpDay >= 15 && activePatient.postOpDay <= 45,
+                      completed: activePatient.postOpDay > 45,
+                    },
+                    {
+                      phase: 'Phase 3 • Days 46–90',
+                      title: 'Independent Home Strength',
+                      desc: 'Unassisted gait, stair confidence, transition to Continuity Plan.',
+                      active: activePatient.postOpDay >= 46,
+                      completed: activePatient.postOpDay >= 90,
+                    },
+                  ].map((stage) => (
+                    <StaggerItem key={stage.phase}>
+                      <div
+                        className={`h-full rounded-2xl border p-4 transition ${
+                          stage.active
+                            ? 'border-teal-500 bg-mint-100/70 shadow-saas-xs'
+                            : stage.completed
+                            ? 'border-emerald-200 bg-emerald-50/40'
+                            : 'border-slate-200 bg-slate-50/60'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-bold text-teal-800">
+                            {stage.phase}
+                          </span>
+                          {stage.completed ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Completed
+                            </span>
+                          ) : stage.active ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                              <Clock className="h-3 w-3" />
+                              Current
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              Upcoming
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-2.5 text-sm font-bold text-navy-900">
+                          {stage.title}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                          {stage.desc}
+                        </p>
+                      </div>
+                    </StaggerItem>
+                  ))}
+                </StaggerGrid>
+
+                {/* Recent Check-In Timeline Feed */}
+                <div className="mt-6 border-t border-slate-100 pt-5">
+                  <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Recent Check-In Log Timeline
+                  </p>
+                  <div className="space-y-3">
+                    {activePatient.logs
+                      .slice(-3)
+                      .reverse()
+                      .map((log) => (
+                        <div
+                          key={log.id}
+                          className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 text-xs sm:flex-row sm:items-center"
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-teal-600" />
+                            <div>
+                              <p className="font-bold text-navy-900">
+                                Day {log.postOpDay} ({log.date}) • Logged by {log.loggedBy}
+                              </p>
+                              <p className="mt-0.5 text-slate-600">“{log.caregiverNote}”</p>
+                            </div>
+                          </div>
+                          <div className="shrink-0 font-mono text-[11px] font-semibold text-teal-800 tabular-nums">
+                            {log.completedExerciseIds.length}/{log.totalPrescribed} Ex •{' '}
+                            {log.walkingMinutes}m • Pain {log.painScore}/10
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </section>
+            </RevealSection>
           </>
         )}
       </div>

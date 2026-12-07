@@ -205,6 +205,22 @@ export const PortalShell: React.FC<PortalShellProps> = ({
             </div>
           </div>
         )}
+
+        {(!collapsed || mobile) && (
+          <div className="border-t border-white/10 px-3 py-3">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
+                <span className="text-[11px] font-semibold text-white">
+                  Orthopedic Demo Ward
+                </span>
+              </div>
+              <p className="mt-1 text-[10px] text-slate-400">
+                90-Day Recovery Bundle • Local Sync
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-white/10 p-3 space-y-1.5">

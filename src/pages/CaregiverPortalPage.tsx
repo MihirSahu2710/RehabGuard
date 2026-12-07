@@ -308,6 +308,40 @@ export const CaregiverPortalPage: React.FC = () => {
               </div>
             </section>
 
+            {/* Mobile-First Sticky Live Summary Strip */}
+            <div className="sticky top-14 z-20 rounded-2xl border border-teal-200/80 bg-white/95 px-4 py-2.5 shadow-saas-sm backdrop-blur-md lg:hidden">
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
+                <span className="text-navy-900">
+                  Ex:{' '}
+                  <strong className="font-mono text-teal-700">
+                    {completedIds.length}/{activePatient.exercises.length}
+                  </strong>
+                </span>
+                <span className="text-slate-300">•</span>
+                <span className="text-navy-900">
+                  Walk:{' '}
+                  <strong className="font-mono text-teal-700">
+                    {Number.isFinite(parsedWalking) ? Math.max(0, parsedWalking) : 0}m
+                  </strong>
+                </span>
+                <span className="text-slate-300">•</span>
+                <span className="text-navy-900">
+                  Pain:{' '}
+                  <strong
+                    className={`font-mono ${
+                      painScore >= 7
+                        ? 'text-rose-600'
+                        : painScore >= 4
+                        ? 'text-amber-600'
+                        : 'text-emerald-600'
+                    }`}
+                  >
+                    {painScore}/10
+                  </strong>
+                </span>
+              </div>
+            </div>
+
             {/* Daily Check-In Form */}
             <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="space-y-6 lg:col-span-7">

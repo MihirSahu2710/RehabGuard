@@ -296,6 +296,47 @@ export const ClinicianDashboardPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Cohort Status Distribution Bar */}
+            <div className="card-surface p-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-navy-900">
+                  Cohort Risk Distribution
+                </span>
+                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                  {redCount} Red • {amberCount} Amber • {greenCount} Green
+                </span>
+              </div>
+              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{
+                    width: `${(redCount / Math.max(1, patients.length)) * 100}%`,
+                  }}
+                  transition={{ duration: 0.5, ease: EASE_PREMIUM }}
+                  className="bg-rose-500"
+                  title={`Red: ${redCount}`}
+                />
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{
+                    width: `${(amberCount / Math.max(1, patients.length)) * 100}%`,
+                  }}
+                  transition={{ duration: 0.5, delay: 0.05, ease: EASE_PREMIUM }}
+                  className="bg-amber-400"
+                  title={`Amber: ${amberCount}`}
+                />
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{
+                    width: `${(greenCount / Math.max(1, patients.length)) * 100}%`,
+                  }}
+                  transition={{ duration: 0.5, delay: 0.1, ease: EASE_PREMIUM }}
+                  className="bg-emerald-500"
+                  title={`Green: ${greenCount}`}
+                />
+              </div>
+            </div>
+
             {/* Cohort Table + Alerts */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="card-surface overflow-hidden lg:col-span-8">

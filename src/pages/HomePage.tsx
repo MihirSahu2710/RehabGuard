@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import {
@@ -6,14 +6,13 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
-  Clock,
+  ChevronDown,
   Layers,
   MessageCircle,
   QrCode,
   ShieldCheck,
   Sparkles,
   Stethoscope,
-  Users,
 } from 'lucide-react';
 import { useClinicalStore } from '../lib/clinicalStore';
 import { getAdherencePercent } from '../lib/ragEngine';
@@ -31,6 +30,51 @@ import {
   TextReveal,
 } from '../components/motion/MotionPrimitives';
 import { ButtonLink, Card, Container } from '../components/ui';
+
+const HeroKneeCanvas = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({ default: m.HeroKneeCanvas }))
+);
+const ProblemSection3D = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({ default: m.ProblemSection3D }))
+);
+const SurgeryToRecoverySection = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({
+    default: m.SurgeryToRecoverySection,
+  }))
+);
+const PhysiotherapySection3D = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({
+    default: m.PhysiotherapySection3D,
+  }))
+);
+const ClinicalMonitoring3DSection = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({
+    default: m.ClinicalMonitoring3DSection,
+  }))
+);
+const HomeRecoverySection3D = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({
+    default: m.HomeRecoverySection3D,
+  }))
+);
+const FinalCtaCanvas = lazy(() =>
+  import('../components/3d/Rehab3DSections').then((m) => ({ default: m.FinalCtaCanvas }))
+);
+
+const Section3DSkeleton: React.FC<{ dark?: boolean; label?: string }> = ({
+  dark = false,
+  label = 'Loading 3D visualization…',
+}) => (
+  <div
+    className={`flex h-64 w-full items-center justify-center rounded-3xl border text-xs font-medium ${
+      dark
+        ? 'border-white/10 bg-[#0B2545] text-teal-200'
+        : 'border-[#E2E8F0] bg-[#F8FAFC] text-slate-500'
+    }`}
+  >
+    {label}
+  </div>
+);
 
 export const HomePage: React.FC = () => {
   const prefersReduced = useReducedMotion();
@@ -54,20 +98,46 @@ export const HomePage: React.FC = () => {
     ringCircumference - (sampleAdherence / 100) * ringCircumference;
 
   const heroRef = useRef<HTMLElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [0, 32]);
-  const floatBadgeParallaxY = useTransform(scrollYProgress, [0, 1], [0, -16]);
+  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [0, 28]);
+  const floatBadgeParallaxY = useTransform(scrollYProgress, [0, 1], [0, -14]);
   const bgParallaxY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!progressBarRef.current) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressBarRef.current.style.transform = `scaleX(${p})`;
+      document.documentElement.style.setProperty('--sc-p', p.toFixed(4));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <div>
-      {/* SECTION 2: HERO */}
+      {/* Scroll Progress Indicator */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"
+      >
+        <div
+          ref={progressBarRef}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#0F766E] via-[#2DD4BF] to-[#0B2545]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
+
+      {/* SECTION 1: IMMERSIVE 3D HERO */}
       <section
         ref={heroRef}
-        className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white"
+        className="relative overflow-hidden bg-gradient-to-br from-[#081B33] via-[#0B2545] to-[#0f2f54] text-white"
       >
         <motion.div
           aria-hidden="true"
@@ -162,15 +232,26 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
 
-            {/* Floating Patient Recovery Dashboard + Clinical Status Cards */}
+            {/* 3D Floating Anatomical Knee Joint + Floating Clinical Status Card */}
             <div className="relative lg:col-span-6 lg:pl-4">
+              {/* Interactive 3D Knee Stage */}
+              <div className="relative mb-4 h-[290px] w-full overflow-hidden rounded-3xl border border-teal-400/20 bg-[#07182e]/70 shadow-saas-lg backdrop-blur-sm sm:h-[360px]">
+                <div className="pointer-events-none absolute left-4 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-[#0B2545]/85 px-3 py-1 font-mono text-[10px] font-semibold text-teal-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+                  3D Knee Anatomy • Scroll to Zoom
+                </div>
+                <Suspense fallback={<Section3DSkeleton dark label="Loading 3D knee joint…" />}>
+                  <HeroKneeCanvas containerRef={heroRef} />
+                </Suspense>
+              </div>
+
               {/* Top-Right Floating Clinical Status Card */}
               <motion.div
                 style={prefersReduced ? undefined : { y: floatBadgeParallaxY }}
                 initial={prefersReduced ? false : { opacity: 0, x: 18, y: -12 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.28, ease: EASE_PREMIUM }}
-                className="relative z-20 mb-3 ml-auto hidden w-fit items-center gap-3 rounded-2xl border border-teal-400/30 bg-navy-950/90 px-4 py-2.5 text-xs text-white shadow-saas-lg backdrop-blur-xl sm:flex lg:-mb-5 lg:mr-3"
+                className="relative z-20 mb-3 ml-auto hidden w-fit items-center gap-3 rounded-2xl border border-teal-400/30 bg-navy-950/90 px-4 py-2.5 text-xs text-white shadow-saas-lg backdrop-blur-xl sm:flex lg:-mt-12 lg:mb-2 lg:mr-3"
               >
                 <span className="relative flex h-2.5 w-2.5">
                   <span
@@ -398,6 +479,21 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Subtle Scroll Indicator */}
+          <div className="mt-10 flex items-center justify-center">
+            <a
+              href="#recovery-story"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-teal-100 transition hover:border-teal-300/40 hover:bg-white/10"
+            >
+              <span>Scroll to explore 3D recovery journey</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-teal-300 ${
+                  prefersReduced ? '' : 'animate-bounce'
+                }`}
+              />
+            </a>
+          </div>
         </Container>
       </section>
 
@@ -450,57 +546,34 @@ export const HomePage: React.FC = () => {
         </Container>
       </section>
 
-      {/* SECTION 4: PROBLEM — The 30-Day Clinical Visibility Gap */}
-      <section className="py-16 sm:py-20">
-        <Container>
-          <RevealSection className="mx-auto max-w-3xl text-center">
-            <span className="type-eyebrow">Section 4 • The Problem</span>
-            <h2 className="type-h1 mt-2 text-navy-900">
-              The 30-Day Clinical Visibility Gap After Discharge
-            </h2>
-            <p className="type-body mt-3 text-[#64748B]">
-              Orthopedic patients leave the hospital on Day 3 or 4—yet the first 30 days
-              at home determine whether joint mobility succeeds or complications go
-              unnoticed until the next OPD visit.
-            </p>
-          </RevealSection>
+      {/* SECTION 2: THE PROBLEM — 30-Day Visibility Gap + 3D Anatomical Model */}
+      <div id="recovery-story">
+        <Suspense fallback={<Section3DSkeleton label="Loading 3D anatomical problem showcase…" />}>
+          <ProblemSection3D />
+        </Suspense>
+      </div>
 
-          <StaggerGrid className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
-              {
-                icon: Clock,
-                title: 'Unmonitored First 30 Days',
-                desc: 'Rising pain, calf tightness, or wound redness between follow-ups often escalate silently before the surgeon sees the patient.',
-              },
-              {
-                icon: QrCode,
-                title: 'Caregiver App Fatigue',
-                desc: 'Elderly spouses and home attendants rarely adopt login-heavy apps, leaving daily exercise adherence unrecorded.',
-              },
-              {
-                icon: Users,
-                title: 'Anxious Remote Families',
-                desc: 'Adult children in other cities rely on fragmented phone calls instead of clear, structured daily recovery progress.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <StaggerItem key={item.title}>
-                  <Card interactive padding="lg" className="group h-full">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint-100 text-teal-700 ring-1 ring-inset ring-teal-200/70 transition-transform duration-200 group-hover:scale-105">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-5 text-lg font-bold text-navy-900">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                      {item.desc}
-                    </p>
-                  </Card>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGrid>
-        </Container>
-      </section>
+      {/* SECTION 3: SURGERY TO RECOVERY — Pinned 3D Knee Replacement Sequence */}
+      <Suspense fallback={<Section3DSkeleton dark label="Loading 3D surgical reconstruction…" />}>
+        <SurgeryToRecoverySection />
+      </Suspense>
+
+      {/* SECTION 4: PHYSIOTHERAPY — Rigged 3D Lower Limb & ROM Indicator */}
+      <Suspense fallback={<Section3DSkeleton label="Loading 3D physiotherapy leg model…" />}>
+        <PhysiotherapySection3D />
+      </Suspense>
+
+      {/* SECTION 5: CLINICAL MONITORING — Floating 3D Clinical Dashboard */}
+      <Suspense fallback={<Section3DSkeleton dark label="Loading 3D clinical dashboard…" />}>
+        <ClinicalMonitoring3DSection
+          adherencePct={sampleAdherence}
+          walkMinutes={sampleWalkMins}
+          walkTarget={sampleWalkTarget}
+          redAlerts={redCount}
+          patientName={samplePatient?.name ?? 'Ramesh Kulkarni'}
+          postOpDay={samplePatient?.postOpDay ?? 18}
+        />
+      </Suspense>
 
       {/* SECTION 5: SOLUTION — Three-Portal Architecture */}
       <section className="border-t border-slate-200/80 bg-white py-16 sm:py-20">
@@ -800,14 +873,27 @@ export const HomePage: React.FC = () => {
         </Container>
       </section>
 
+      {/* SECTION 6: HOME RECOVERY — 3D Recovering Patient Walk */}
+      <Suspense fallback={<Section3DSkeleton label="Loading 3D home recovery scene…" />}>
+        <HomeRecoverySection3D />
+      </Suspense>
+
       {/* SECTION 10: FINAL CTA */}
-      <section className="pb-16 sm:pb-20">
+      <section className="pb-16 pt-10 sm:pb-20">
         <Container>
           <RevealSection>
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 px-6 py-14 text-center text-white shadow-saas-lg sm:px-12">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#081B33] via-[#0B2545] to-[#0F766E] px-6 py-14 text-center text-white shadow-saas-lg sm:px-12">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(23,139,131,0.3),transparent_55%)]"
+                className="pointer-events-none absolute inset-0 opacity-65"
+              >
+                <Suspense fallback={null}>
+                  <FinalCtaCanvas />
+                </Suspense>
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(45,212,191,0.22),transparent_55%)]"
               />
               <div className="relative mx-auto max-w-2xl space-y-5">
                 <span className="inline-flex items-center rounded-full border border-teal-400/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold text-teal-200">

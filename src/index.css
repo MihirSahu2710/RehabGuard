@@ -3,8 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --rg-navy: #0B2545;
+    --rg-teal: #0F766E;
+    --rg-mint: #F0FDFA;
+    --rg-bg: #F8FAFC;
+    --rg-border: #E2E8F0;
+    --sc-p: 0;
+  }
+
   html {
-    scroll-behavior: smooth;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -16,7 +24,7 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Manrope', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.025em;
   }
 

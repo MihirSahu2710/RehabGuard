@@ -1,0 +1,17 @@
+{
+  "generated": true,
+  "models": {
+    "knee-joint": {
+      "desktop": "/models/knee-joint.glb",
+      "mobile": "/models/knee-joint-mobile.glb"
+    },
+    "physiotherapy-leg": {
+      "desktop": "/models/physiotherapy-leg.glb",
+      "mobile": "/models/physiotherapy-leg-mobile.glb"
+    },
+    "patient-recovery": {
+      "desktop": "/models/patient-recovery.glb",
+      "mobile": "/models/patient-recovery-mobile.glb"
+    }
+  }
+}

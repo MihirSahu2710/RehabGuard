@@ -93,8 +93,6 @@ class WebGLErrorBoundary extends Component<
 
 /**
  * Procedural Studio IBL using Three.js RoomEnvironment + PMREMGenerator.
- * Gives metallic implants, clearcoat cartilage, and glass cards realistic studio reflections
- * with zero external HDR downloads.
  */
 export const StudioEnvironment: React.FC<{ intensity?: number }> = ({ intensity = 0.65 }) => {
   const { gl, scene } = useThree();
@@ -124,29 +122,27 @@ export const ClinicalLighting: React.FC<{
   isMobile?: boolean;
 }> = ({ dark = true, isMobile = false }) => (
   <>
-    <StudioEnvironment intensity={dark ? (isMobile ? 0.45 : 0.62) : isMobile ? 0.55 : 0.78} />
+    <StudioEnvironment intensity={dark ? (isMobile ? 0.48 : 0.68) : isMobile ? 0.55 : 0.78} />
     <hemisphereLight
-      intensity={dark ? 0.45 : 0.65}
+      intensity={dark ? 0.5 : 0.68}
       color={dark ? '#e0f2fe' : '#ffffff'}
       groundColor={dark ? '#0B2545' : '#cbd5e1'}
     />
-    {/* Studio Key Light */}
     <directionalLight
       position={[4.5, 6.5, 5.5]}
-      intensity={dark ? 1.45 : 1.25}
+      intensity={dark ? 1.55 : 1.3}
       color="#ffffff"
       castShadow={false}
     />
-    {/* Soft Clinical Teal Rim Light */}
     <directionalLight
       position={[-4.5, 2.5, -3.5]}
-      intensity={dark ? 1.35 : 0.85}
+      intensity={dark ? 1.45 : 0.9}
       color="#2DD4BF"
     />
     {!isMobile && (
       <pointLight
         position={[0.5, -2.5, 3.2]}
-        intensity={dark ? 0.85 : 0.45}
+        intensity={dark ? 0.95 : 0.5}
         distance={14}
         color="#0F766E"
       />
@@ -154,9 +150,6 @@ export const ClinicalLighting: React.FC<{
   </>
 );
 
-/**
- * Lightweight radial contact shadow mesh for grounded medical visualizations (zero shadow-map GPU pass).
- */
 export const SoftContactShadow: React.FC<{
   position?: [number, number, number];
   scale?: [number, number, number];
@@ -169,8 +162,8 @@ export const SoftContactShadow: React.FC<{
     const ctx = c.getContext('2d');
     if (ctx) {
       const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-      g.addColorStop(0, 'rgba(11, 37, 69, 0.75)');
-      g.addColorStop(0.45, 'rgba(11, 37, 69, 0.26)');
+      g.addColorStop(0, 'rgba(11, 37, 69, 0.78)');
+      g.addColorStop(0.45, 'rgba(11, 37, 69, 0.28)');
       g.addColorStop(1, 'rgba(11, 37, 69, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 128, 128);
@@ -241,17 +234,44 @@ export const SubtleParticles: React.FC<{
         />
       </bufferGeometry>
       <pointsMaterial
-        size={0.07}
+        size={0.075}
         map={texture}
         color={color}
         transparent
-        opacity={0.44}
+        opacity={0.46}
         depthWrite={false}
         blending={THREE.AdditiveBlending}
       />
     </points>
   );
 };
+
+/** Build a rounded beveled 3D panel geometry without pulling external drei/three-stdlib helpers */
+export function createRoundedPanelGeometry(width: number, height: number, radius: number, depth: number) {
+  const shape = new THREE.Shape();
+  const x = -width / 2;
+  const y = -height / 2;
+  shape.moveTo(x + radius, y);
+  shape.lineTo(x + width - radius, y);
+  shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+  shape.lineTo(x + width, y + height - radius);
+  shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  shape.lineTo(x + radius, y + height);
+  shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+  shape.lineTo(x, y + radius);
+  shape.quadraticCurveTo(x, y, x + radius, y);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.015,
+    bevelThickness: 0.015,
+  });
+  geo.center();
+  return geo;
+}
 
 interface SceneViewportProps {
   ariaLabel: string;
@@ -261,6 +281,7 @@ interface SceneViewportProps {
   fallback: React.ReactNode;
   children: React.ReactNode;
   eager?: boolean;
+  overlay?: React.ReactNode;
 }
 
 export const SceneViewport: React.FC<SceneViewportProps> = ({
@@ -271,6 +292,7 @@ export const SceneViewport: React.FC<SceneViewportProps> = ({
   fallback,
   children,
   eager = false,
+  overlay,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { isMobile, webglSupported } = useDeviceProfile();
@@ -308,14 +330,14 @@ export const SceneViewport: React.FC<SceneViewportProps> = ({
 
   if (!webglSupported) {
     return (
-      <div ref={containerRef} className={className} role="img" aria-label={ariaLabel}>
+      <div ref={containerRef} className={`relative ${className}`} role="img" aria-label={ariaLabel}>
         {fallback}
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className={className} role="img" aria-label={ariaLabel}>
+    <div ref={containerRef} className={`relative ${className}`} role="img" aria-label={ariaLabel}>
       {!inView ? (
         fallback
       ) : (
@@ -332,11 +354,12 @@ export const SceneViewport: React.FC<SceneViewportProps> = ({
               }}
               onCreated={({ gl }) => {
                 gl.toneMapping = THREE.ACESFilmicToneMapping;
-                gl.toneMappingExposure = 1.06;
+                gl.toneMappingExposure = 1.08;
               }}
             >
               {children}
             </Canvas>
+            {overlay}
           </Suspense>
         </WebGLErrorBoundary>
       )}

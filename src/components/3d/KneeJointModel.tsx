@@ -7,11 +7,44 @@ import { ClinicalLighting, getModelManifest, SoftContactShadow, SubtleParticles 
 
 export type KneeSceneMode = 'hero' | 'problem' | 'surgery';
 
+export const HERO_KNEE_LABELS: Array<{
+  id: string;
+  label: string;
+  detail: string;
+  localPos: [number, number, number];
+}> = [
+  {
+    id: 'femur',
+    label: 'Femoral Condyles',
+    detail: 'Articular weight-bearing surfaces resurfaced during total knee arthroplasty.',
+    localPos: [-0.26, 0.34, 0.14],
+  },
+  {
+    id: 'patella',
+    label: 'Patella & Track',
+    detail: 'Guides quadriceps extension force smoothly across the trochlear groove.',
+    localPos: [0.08, 0.16, 0.42],
+  },
+  {
+    id: 'cartilage',
+    label: 'Meniscus & Cartilage',
+    detail: 'Shock-absorbing cartilage; early post-op inflammation peaks here in Days 3–21.',
+    localPos: [0.28, -0.04, 0.12],
+  },
+  {
+    id: 'tibia',
+    label: 'Tibial Plateau',
+    detail: 'Load-bearing baseplate aligned for early weight-bearing and gait milestones.',
+    localPos: [-0.25, -0.34, 0.12],
+  },
+];
+
 interface KneeJointSceneProps {
   mode: KneeSceneMode;
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
   reducedMotion: boolean;
+  labelRefs?: React.MutableRefObject<Record<string, HTMLButtonElement | null>>;
 }
 
 /**
@@ -24,6 +57,7 @@ export const KneeJointScene: React.FC<KneeJointSceneProps> = ({
   progressRef,
   isMobile,
   reducedMotion,
+  labelRefs,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const femurRef = useRef<THREE.Group>(null);
@@ -42,7 +76,8 @@ export const KneeJointScene: React.FC<KneeJointSceneProps> = ({
   const implantNodesRef = useRef<THREE.Object3D[]>([]);
   const hasGlbRef = useRef(false);
 
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const projVec = useMemo(() => new THREE.Vector3(), []);
   const seg = isMobile ? 14 : 28;
 
   // Blender-exported GLB loader (active when manifest.generated === true)
@@ -238,15 +273,30 @@ export const KneeJointScene: React.FC<KneeJointSceneProps> = ({
         implantNodesRef.current.forEach((n) => {
           n.visible = false;
         });
-        const targetRotY = reducedMotion ? 0.35 : elapsed * 0.24 + p * 1.15;
+        const mouseRotY = mode === 'hero' && !reducedMotion ? state.pointer.x * 0.34 : 0;
+        const mouseRotX = mode === 'hero' && !reducedMotion ? -state.pointer.y * 0.18 : 0;
+        const targetRotY = (reducedMotion ? 0.35 : elapsed * 0.22 + p * 1.15) + mouseRotY;
         glbGroupRef.current.rotation.y = damp(glbGroupRef.current.rotation.y, targetRotY, 5);
-        glbGroupRef.current.rotation.x = damp(glbGroupRef.current.rotation.x, 0.08 - p * 0.12, 5);
+        glbGroupRef.current.rotation.x = damp(glbGroupRef.current.rotation.x, 0.08 - p * 0.12 + mouseRotX, 5);
         if (mode === 'hero') {
           glbGroupRef.current.position.y = reducedMotion ? 0 : Math.sin(elapsed * 1.1) * 0.05;
           camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.35, 2.68, p), 5);
-          camera.position.x = damp(camera.position.x, THREE.MathUtils.lerp(0.22, -0.16, p), 5);
-          camera.position.y = damp(camera.position.y, THREE.MathUtils.lerp(0.22, 0.02, p), 5);
+          camera.position.x = damp(camera.position.x, THREE.MathUtils.lerp(0.22, -0.16, p) + (reducedMotion ? 0 : state.pointer.x * 0.16), 5);
+          camera.position.y = damp(camera.position.y, THREE.MathUtils.lerp(0.22, 0.02, p) + (reducedMotion ? 0 : state.pointer.y * 0.1), 5);
           camera.lookAt(0, 0, 0);
+
+          if (labelRefs?.current && !isMobile) {
+            glbGroupRef.current.updateMatrixWorld();
+            HERO_KNEE_LABELS.forEach((lbl) => {
+              const el = labelRefs.current[lbl.id];
+              if (!el) return;
+              projVec.set(...lbl.localPos).applyMatrix4(glbGroupRef.current!.matrixWorld).project(camera);
+              const x = (projVec.x * 0.5 + 0.5) * size.width;
+              const y = (-projVec.y * 0.5 + 0.5) * size.height;
+              el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+              el.style.opacity = projVec.z < 1 ? '1' : '0';
+            });
+          }
         } else {
           // Problem mode: smooth orbital inspection around joint meniscus space
           camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(3.9, 3.2, p), 5);

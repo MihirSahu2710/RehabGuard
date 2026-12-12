@@ -16,28 +16,32 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   children,
 }) => {
   return (
-    <section className="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800 text-white">
+    <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#061529] via-[#0B2545] to-[#0f2f54] text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_95%)]"
+      />
       <motion.div
         animate={{
           opacity: [0.65, 1, 0.65],
           scale: [1, 1.06, 1],
         }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(23,139,131,0.22),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(15,118,110,0.28),transparent_55%)]"
       />
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-3xl space-y-3.5">
+          <div className="max-w-3xl space-y-4">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: EASE_PREMIUM }}
-              className="inline-flex items-center rounded-full border border-teal-400/25 bg-teal-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-teal-200"
+              className="inline-flex items-center rounded-full border border-teal-400/30 bg-[#0F766E]/20 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-200 backdrop-blur-md"
             >
               {badge}
             </motion.span>
             <TextReveal delay={0.05}>
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+              <h1 className="type-editorial text-white">
                 {title}
               </h1>
             </TextReveal>

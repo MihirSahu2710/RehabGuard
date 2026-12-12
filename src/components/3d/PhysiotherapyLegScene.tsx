@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Html } from '@react-three/drei/web/Html';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -10,30 +9,30 @@ interface PhysiotherapyLegSceneProps {
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
   reducedMotion: boolean;
+  romBadgeRef?: React.MutableRefObject<HTMLDivElement | null>;
+  romTextRef?: React.MutableRefObject<HTMLSpanElement | null>;
 }
 
 /**
- * Rigged 3D Lower-Limb Physiotherapy Scene:
- * - Upper thigh + hip anchor
- * - Articulated knee capsule + patellar highlight
- * - Lower leg + foot flexing smoothly 0° -> 120° synchronized with scroll
- * - 3D Range-of-Motion (ROM) visual protractor arc & milestone markers
+ * Rigged 3D Lower-Limb Physiotherapy Scene (pure Three.js + projected DOM ROM readout).
  */
 export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
   progressRef,
   isMobile,
   reducedMotion,
+  romBadgeRef,
+  romTextRef,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const shinPivotRef = useRef<THREE.Group>(null);
   const footPivotRef = useRef<THREE.Group>(null);
   const romFillRef = useRef<THREE.Mesh>(null);
-  const romLabelRef = useRef<HTMLSpanElement>(null);
   const glbGroupRef = useRef<THREE.Group>(null);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const maxDurRef = useRef(1);
   const hasGlbRef = useRef(false);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const romWorldVec = useMemo(() => new THREE.Vector3(0.45, 0.12, 0.2), []);
 
   const seg = isMobile ? 14 : 24;
 
@@ -150,16 +149,20 @@ export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
     const flexionRad = THREE.MathUtils.degToRad(flexionDeg);
 
     if (hasGlbRef.current && mixerRef.current) {
-      // Blender clip runs 0 -> 120 deg in frames 1..120 of 160 (first 75% of clip)
       mixerRef.current.setTime(p * maxDurRef.current * 0.75);
-      // Smooth camera orbit synchronized with knee flexion
       const dampCam = (cur: number, target: number) =>
         reducedMotion ? target : THREE.MathUtils.damp(cur, target, 5, delta);
       camera.position.x = dampCam(camera.position.x, THREE.MathUtils.lerp(-0.22, 0.28, p));
       camera.position.z = dampCam(camera.position.z, THREE.MathUtils.lerp(3.85, 3.45, p));
       camera.lookAt(0.05, 0.05, 0);
-      if (romLabelRef.current) {
-        romLabelRef.current.textContent = `${Math.round(flexionDeg)}° ROM`;
+      if (romTextRef?.current) {
+        romTextRef.current.textContent = `${Math.round(flexionDeg)}° ROM`;
+      }
+      if (romBadgeRef?.current) {
+        romWorldVec.set(0.48, 0.1, 0.2).project(camera);
+        const x = (romWorldVec.x * 0.5 + 0.5) * size.width;
+        const y = (-romWorldVec.y * 0.5 + 0.5) * size.height;
+        romBadgeRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
       return;
     }
@@ -187,11 +190,17 @@ export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
       romFillRef.current.scale.set(1, 1, 1);
       romFillRef.current.rotation.z = -Math.PI / 2 - currentArc * 0.5;
     }
-    if (romLabelRef.current) {
+    if (romTextRef?.current) {
       const shownDeg = Math.round(
         THREE.MathUtils.radToDeg(Math.abs(shinPivotRef.current?.rotation.z ?? flexionRad))
       );
-      romLabelRef.current.textContent = `${shownDeg}° ROM`;
+      romTextRef.current.textContent = `${shownDeg}° ROM`;
+    }
+    if (romBadgeRef?.current) {
+      romWorldVec.set(0.48, 0.1, 0.2).project(camera);
+      const x = (romWorldVec.x * 0.5 + 0.5) * size.width;
+      const y = (-romWorldVec.y * 0.5 + 0.5) * size.height;
+      romBadgeRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     }
   });
 
@@ -200,15 +209,6 @@ export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
       <ClinicalLighting dark={false} isMobile={isMobile} />
       <SoftContactShadow position={[0.05, -0.95, 0]} scale={[2.2, 1.4, 1]} opacity={0.18} />
       <group ref={glbGroupRef} />
-
-      <Html position={[0.62, 0.12, 0.25]} center distanceFactor={6}>
-        <span
-          ref={romLabelRef}
-          className="pointer-events-none select-none whitespace-nowrap rounded-full border border-[#E2E8F0] bg-white/95 px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B2545] shadow-sm"
-        >
-          0° ROM
-        </span>
-      </Html>
 
       <group ref={rootRef} position={[0.15, 0.28, 0]} rotation={[0.04, -0.35, 0]}>
         {/* Upper Leg (Thigh held horizontally/angled slightly forward for clear flexion demo) */}

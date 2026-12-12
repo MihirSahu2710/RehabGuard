@@ -15,9 +15,9 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-slate-200 bg-navy-950 text-slate-300">
+    <footer className="border-t border-white/10 bg-[#061529] text-slate-300">
       {/* Pre-Footer Quick-Launch Strip */}
-      <div className="border-b border-white/10 bg-navy-900/70">
+      <div className="border-b border-white/10 bg-[#0B2545]/80">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-teal-300">

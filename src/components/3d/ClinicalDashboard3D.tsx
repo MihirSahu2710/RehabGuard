@@ -1,38 +1,23 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Html } from '@react-three/drei/web/Html';
-import { RoundedBox } from '@react-three/drei/core/RoundedBox';
 import * as THREE from 'three';
-import { ClinicalLighting } from './SceneShell';
+import { ClinicalLighting, createRoundedPanelGeometry } from './SceneShell';
 
 interface ClinicalDashboard3DProps {
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
   reducedMotion: boolean;
   adherencePct: number;
-  walkMinutes: number;
-  walkTarget: number;
-  redAlerts: number;
-  patientName: string;
-  postOpDay: number;
 }
 
 /**
- * Bonus Floating 3D Clinical Monitoring Dashboard built directly in Three.js / R3F:
- * - Multi-plane beveled glass console + depth-offset telemetry cards
- * - Animated 3D recovery progression bars + pulsing RAG triage beacon
- * - Explicitly labeled as simulated demonstration MVP data
+ * Spatial 3D Glassmorphic Clinical Monitoring Console (pure Three.js, zero drei bloat).
  */
 export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
   progressRef,
   isMobile,
   reducedMotion,
   adherencePct,
-  walkMinutes,
-  walkTarget,
-  redAlerts,
-  patientName,
-  postOpDay,
 }) => {
   const boardRef = useRef<THREE.Group>(null);
   const frontCardRef = useRef<THREE.Group>(null);
@@ -40,12 +25,16 @@ export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
   const barsRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
 
-  const materials = useMemo(() => {
+  const resources = useMemo(() => {
+    const chassisGeo = createRoundedPanelGeometry(3.6, 2.15, 0.14, 0.08);
+    const leftCardGeo = createRoundedPanelGeometry(1.55, 0.86, 0.09, 0.04);
+    const rightCardGeo = createRoundedPanelGeometry(1.48, 1.22, 0.09, 0.04);
+
     const frameMat = new THREE.MeshPhysicalMaterial({
       color: '#0B2545',
-      roughness: 0.22,
-      metalness: 0.42,
-      clearcoat: 0.55,
+      roughness: 0.2,
+      metalness: 0.48,
+      clearcoat: 0.7,
       transparent: true,
       opacity: 0.94,
     });
@@ -54,29 +43,30 @@ export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
       roughness: 0.14,
       metalness: 0.04,
       transparent: true,
-      opacity: 0.92,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.1,
+      opacity: 0.22,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
     });
     const tealBarMat = new THREE.MeshStandardMaterial({
-      color: '#0F766E',
-      emissive: '#14b8a6',
-      emissiveIntensity: 0.28,
-      roughness: 0.25,
+      color: '#14b8a6',
+      emissive: '#0F766E',
+      emissiveIntensity: 0.35,
+      roughness: 0.22,
+      metalness: 0.2,
     });
     const gridRingMat = new THREE.MeshBasicMaterial({
       color: '#2dd4bf',
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.28,
     });
-    return { frameMat, glassCardMat, tealBarMat, gridRingMat };
+    return { chassisGeo, leftCardGeo, rightCardGeo, frameMat, glassCardMat, tealBarMat, gridRingMat };
   }, []);
 
   useEffect(() => {
     return () => {
-      Object.values(materials).forEach((m) => m.dispose());
+      Object.values(resources).forEach((r) => r.dispose());
     };
-  }, [materials]);
+  }, [resources]);
 
   const weeklyBars = [0.42, 0.55, 0.62, 0.74, 0.81, 0.88, Math.max(0.35, adherencePct / 100)];
 
@@ -87,18 +77,18 @@ export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
       reducedMotion ? target : THREE.MathUtils.damp(cur, target, 5, delta);
 
     if (boardRef.current) {
-      const pointerX = reducedMotion ? 0 : state.pointer.x * 0.12;
-      const pointerY = reducedMotion ? 0 : state.pointer.y * 0.08;
+      const pointerX = reducedMotion ? 0 : state.pointer.x * 0.14;
+      const pointerY = reducedMotion ? 0 : state.pointer.y * 0.09;
       boardRef.current.rotation.y = damp(boardRef.current.rotation.y, -0.22 + p * 0.44 + pointerX);
       boardRef.current.rotation.x = damp(boardRef.current.rotation.x, 0.08 - p * 0.08 - pointerY);
       boardRef.current.position.y = reducedMotion ? 0 : Math.sin(t * 1.15) * 0.04;
     }
 
     if (frontCardRef.current) {
-      frontCardRef.current.position.z = damp(frontCardRef.current.position.z, 0.24 + p * 0.14);
+      frontCardRef.current.position.z = damp(frontCardRef.current.position.z, 0.22 + p * 0.16);
     }
     if (sideCardRef.current) {
-      sideCardRef.current.position.z = damp(sideCardRef.current.position.z, 0.34 + p * 0.18);
+      sideCardRef.current.position.z = damp(sideCardRef.current.position.z, 0.32 + p * 0.2);
     }
     if (barsRef.current) {
       barsRef.current.children.forEach((child, idx) => {
@@ -106,83 +96,67 @@ export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
         child.scale.y = damp(child.scale.y, targetScaleY);
       });
     }
-    camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.55, 4.05, p));
+    camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.65, 4.1, p));
     camera.lookAt(0, 0, 0);
   });
 
   return (
     <>
       <ClinicalLighting dark isMobile={isMobile} />
-      <group ref={boardRef} scale={isMobile ? 0.78 : 0.94}>
-        {/* Main Clinical Console Chassis */}
-        <RoundedBox args={[3.55, 2.1, 0.09]} radius={0.12} smoothness={isMobile ? 2 : 4} material={materials.frameMat} />
+      <group ref={boardRef} scale={isMobile ? 0.76 : 0.94}>
+        <mesh geometry={resources.chassisGeo} material={resources.frameMat} />
 
-        {/* Subtle holographic perimeter accent */}
-        <mesh material={materials.gridRingMat} position={[0, 0, -0.14]}>
-          <ringGeometry args={[1.82, 1.85, isMobile ? 32 : 64]} />
+        <mesh material={resources.gridRingMat} position={[0, 0, -0.14]}>
+          <ringGeometry args={[1.85, 1.88, isMobile ? 32 : 64]} />
         </mesh>
 
-        {/* 3D Recovery Trend Bar Graph embedded on lower-left dashboard plane */}
+        {/* 3D Recovery Trend Bar Graph */}
         <group ref={barsRef} position={[-1.42, -0.68, 0.12]}>
           {weeklyBars.map((val, idx) => (
-            <mesh key={idx} position={[idx * 0.24, val * 0.32, 0]} material={materials.tealBarMat}>
+            <mesh key={idx} position={[idx * 0.24, val * 0.32, 0]} material={resources.tealBarMat}>
               <boxGeometry args={[0.14, 0.65, 0.08]} />
             </mesh>
           ))}
         </group>
 
-        {/* Elevated Left Telemetry Plane */}
-        <group ref={frontCardRef} position={[-0.86, 0.44, 0.22]}>
-          <RoundedBox args={[1.55, 0.84, 0.05]} radius={0.07} smoothness={2} material={materials.glassCardMat} />
-          <Html transform distanceFactor={3.05} position={[0, 0, 0.04]} className="pointer-events-none select-none">
-            <div className="w-44 rounded-xl bg-[#F0FDFA]/95 p-2.5 text-[#0B2545] shadow-sm">
-              <p className="font-mono text-[8px] font-bold uppercase tracking-wider text-[#0F766E]">
-                Simulated MVP • Day {postOpDay}
-              </p>
-              <p className="mt-0.5 truncate text-[11px] font-extrabold">{patientName}</p>
-              <div className="mt-1.5 flex items-baseline justify-between font-mono text-[10px]">
-                <span className="text-slate-600">Adherence</span>
-                <span className="font-extrabold text-[#0F766E]">{adherencePct}%</span>
-              </div>
-              <div className="mt-0.5 flex items-baseline justify-between font-mono text-[10px]">
-                <span className="text-slate-600">Walk Goal</span>
-                <span className="font-bold text-[#0B2545]">
-                  {walkMinutes}/{walkTarget}m
-                </span>
-              </div>
-            </div>
-          </Html>
+        {/* Elevated Left Glass Plane + 3D Adherence Ring & Telemetry Bars */}
+        <group ref={frontCardRef as React.RefObject<THREE.Group>} position={[-0.86, 0.44, 0.22]}>
+          <mesh geometry={resources.leftCardGeo} material={resources.glassCardMat} />
+          <mesh position={[-0.42, 0, 0.05]} rotation={[0, 0, Math.PI / 2]}>
+            <torusGeometry args={[0.2, 0.028, 12, 32, Math.PI * 2 * Math.max(0.35, adherencePct / 100)]} />
+            <meshBasicMaterial color="#2DD4BF" />
+          </mesh>
+          <mesh position={[-0.42, 0, 0.04]}>
+            <ringGeometry args={[0.18, 0.22, 32]} />
+            <meshBasicMaterial color="#1e3a5f" transparent opacity={0.45} />
+          </mesh>
+          {[0.58, 0.46, 0.68].map((w, i) => (
+            <mesh key={i} position={[0.18, 0.14 - i * 0.14, 0.05]}>
+              <boxGeometry args={[w, 0.055, 0.02]} />
+              <meshBasicMaterial color={i === 0 ? '#5eead4' : '#94a3b8'} transparent opacity={i === 0 ? 0.9 : 0.45} />
+            </mesh>
+          ))}
         </group>
 
-        {/* Elevated Right Clinical Triage & Alerts Plane */}
-        <group ref={sideCardRef} position={[0.92, -0.02, 0.32]}>
-          <RoundedBox args={[1.45, 1.18, 0.05]} radius={0.07} smoothness={2} material={materials.glassCardMat} />
-          <Html transform distanceFactor={3.05} position={[0, 0, 0.04]} className="pointer-events-none select-none">
-            <div className="w-40 rounded-xl bg-white/95 p-2.5 text-[#0B2545] shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[8px] font-bold uppercase text-slate-500">
-                  RAG Triage
-                </span>
-                <span className="rounded-full bg-rose-100 px-1.5 py-0.5 font-mono text-[8px] font-bold text-rose-700">
-                  {redAlerts} Alert{redAlerts === 1 ? '' : 's'}
-                </span>
-              </div>
-              <ul className="mt-2 space-y-1.5 text-[9px] font-semibold">
-                <li className="flex items-center justify-between rounded bg-[#F0FDFA] px-1.5 py-1">
-                  <span>Daily Check-ins</span>
-                  <span className="text-[#0F766E]">Synced</span>
-                </li>
-                <li className="flex items-center justify-between rounded bg-slate-50 px-1.5 py-1">
-                  <span>PT Coordination</span>
-                  <span className="text-[#0B2545]">Active</span>
-                </li>
-                <li className="flex items-center justify-between rounded bg-slate-50 px-1.5 py-1">
-                  <span>6 PM Digest</span>
-                  <span className="text-[#0F766E]">Ready</span>
-                </li>
-              </ul>
-            </div>
-          </Html>
+        {/* Elevated Right Glass Plane + 3D RAG Triage Indicators */}
+        <group ref={sideCardRef as React.RefObject<THREE.Group>} position={[0.92, -0.02, 0.32]}>
+          <mesh geometry={resources.rightCardGeo} material={resources.glassCardMat} />
+          {[
+            { color: '#fb7185', y: 0.3, w: 0.72 },
+            { color: '#fbbf24', y: 0.0, w: 0.88 },
+            { color: '#34d399', y: -0.3, w: 0.98 },
+          ].map((row, idx) => (
+            <group key={idx} position={[0, row.y, 0.05]}>
+              <mesh position={[-0.46, 0, 0]}>
+                <sphereGeometry args={[0.055, 16, 16]} />
+                <meshBasicMaterial color={row.color} />
+              </mesh>
+              <mesh position={[0.08, 0, 0]}>
+                <boxGeometry args={[row.w, 0.07, 0.02]} />
+                <meshBasicMaterial color={row.color} transparent opacity={0.55} />
+              </mesh>
+            </group>
+          ))}
         </group>
       </group>
     </>

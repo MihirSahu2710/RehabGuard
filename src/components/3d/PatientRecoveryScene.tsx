@@ -9,6 +9,9 @@ interface PatientRecoverySceneProps {
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
   reducedMotion: boolean;
+  stageOverrideProgress?: number | null;
+  standaloneCamera?: boolean;
+  standaloneLighting?: boolean;
 }
 
 /**
@@ -20,6 +23,9 @@ export const PatientRecoveryScene: React.FC<PatientRecoverySceneProps> = ({
   progressRef,
   isMobile,
   reducedMotion,
+  stageOverrideProgress = null,
+  standaloneCamera = true,
+  standaloneLighting = true,
 }) => {
   const patientRef = useRef<THREE.Group>(null);
   const torsoGroupRef = useRef<THREE.Group>(null);
@@ -58,7 +64,7 @@ export const PatientRecoveryScene: React.FC<PatientRecoverySceneProps> = ({
           if (!active || !glbGroupRef.current) return;
           hasGlbRef.current = true;
           if (fallbackRef.current) fallbackRef.current.visible = false;
-          gltf.scene.rotation.y = Math.PI / 2;
+          gltf.scene.rotation.y = -Math.PI / 2;
           gltf.scene.position.set(0, -0.05, 0);
           gltf.scene.scale.setScalar(0.95);
           glbGroupRef.current.clear();
@@ -104,8 +110,19 @@ export const PatientRecoveryScene: React.FC<PatientRecoverySceneProps> = ({
     return () => Object.values(mats).forEach((m) => m.dispose());
   }, [mats]);
 
+  const smoothedProgressRef = useRef(0.15);
+
   useFrame((_, delta) => {
-    const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
+    const rawP =
+      stageOverrideProgress !== null && stageOverrideProgress !== undefined
+        ? THREE.MathUtils.clamp(stageOverrideProgress, 0, 1)
+        : THREE.MathUtils.clamp(progressRef.current, 0, 1);
+
+    smoothedProgressRef.current = reducedMotion
+      ? rawP
+      : THREE.MathUtils.damp(smoothedProgressRef.current, rawP, 10, delta);
+    const p = smoothedProgressRef.current;
+
     const damp = (cur: number, target: number) =>
       reducedMotion ? target : THREE.MathUtils.damp(cur, target, 7, delta);
 
@@ -115,10 +132,12 @@ export const PatientRecoveryScene: React.FC<PatientRecoverySceneProps> = ({
       if (shadowGroupRef.current) {
         shadowGroupRef.current.position.x = damp(shadowGroupRef.current.position.x, trackX);
       }
-      camera.position.x = damp(camera.position.x, trackX * 0.38);
-      camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.85, 4.3, p));
-      camera.position.y = damp(camera.position.y, THREE.MathUtils.lerp(1.08, 0.95, p));
-      camera.lookAt(trackX * 0.28, 0.72, 0);
+      if (standaloneCamera) {
+        camera.position.x = damp(camera.position.x, trackX * 0.38);
+        camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.85, 4.3, p));
+        camera.position.y = damp(camera.position.y, THREE.MathUtils.lerp(1.08, 0.95, p));
+        camera.lookAt(trackX * 0.28, 0.72, 0);
+      }
       return;
     }
 
@@ -177,15 +196,28 @@ export const PatientRecoveryScene: React.FC<PatientRecoverySceneProps> = ({
     }
 
     // Gentle camera tracking across the recovery walk
-    camera.position.x = damp(camera.position.x, walkX * 0.35);
-    camera.lookAt(walkX * 0.25, 0.78, 0);
+    if (standaloneCamera) {
+      camera.position.x = damp(camera.position.x, walkX * 0.35);
+      camera.lookAt(walkX * 0.25, 0.78, 0);
+    }
   });
 
   return (
     <>
-      <ClinicalLighting dark={false} isMobile={isMobile} />
+      {standaloneLighting && <ClinicalLighting dark={false} isMobile={isMobile} />}
       <group ref={shadowGroupRef} position={[-1.5, -0.04, 0]}>
         <SoftContactShadow position={[0, 0, 0]} scale={[1.15, 0.75, 1]} opacity={0.28} />
+      </group>
+      {/* Shared architectural sunlit plinth visible under both GLB & procedural characters */}
+      <group position={[0, -0.055, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]}>
+          <planeGeometry args={[9.5, 4.8]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.68} metalness={0.02} />
+        </mesh>
+        <mesh position={[0, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[3.9, 0.055]} />
+          <meshBasicMaterial color="#0F766E" transparent opacity={0.28} />
+        </mesh>
       </group>
       <group ref={glbGroupRef} />
 

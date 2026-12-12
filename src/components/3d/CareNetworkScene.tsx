@@ -53,6 +53,8 @@ interface CareNetworkSceneProps {
   onSelectNode: (id: CareNodeId) => void;
   isMobile: boolean;
   reducedMotion: boolean;
+  standaloneCamera?: boolean;
+  standaloneLighting?: boolean;
   labelRefs: React.MutableRefObject<Record<string, HTMLButtonElement | null>>;
 }
 
@@ -62,6 +64,8 @@ export const CareNetworkScene: React.FC<CareNetworkSceneProps> = ({
   onSelectNode,
   isMobile,
   reducedMotion,
+  standaloneCamera = true,
+  standaloneLighting = true,
   labelRefs,
 }) => {
   const networkRef = useRef<THREE.Group>(null);
@@ -119,14 +123,16 @@ export const CareNetworkScene: React.FC<CareNetworkSceneProps> = ({
       networkRef.current.rotation.x = damp(networkRef.current.rotation.x, 0.06 - mouseY);
     }
 
-    camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.6, 3.95, p));
-    camera.lookAt(0, 0, 0);
+    if (standaloneCamera) {
+      camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.6, 3.95, p));
+      camera.lookAt(0, 0, 0);
+    }
 
     // Animate traveling pulses along curved spatial connections
     connections.forEach((conn, idx) => {
       const pulse = pulseRefs.current[idx];
       if (!pulse) return;
-      const u = reducedMotion ? 0.5 : (t * 0.32 + idx * 0.21) % 1;
+      const u = reducedMotion ? 0.5 : (t * 0.36 + idx * 0.21) % 1;
       conn.curve.getPoint(u, pulse.position);
     });
 
@@ -146,8 +152,12 @@ export const CareNetworkScene: React.FC<CareNetworkSceneProps> = ({
 
   return (
     <>
-      <ClinicalLighting dark isMobile={isMobile} />
-      <SubtleParticles count={isMobile ? 16 : 36} spread={6} reducedMotion={reducedMotion} />
+      {standaloneLighting && (
+        <>
+          <ClinicalLighting dark isMobile={isMobile} />
+          <SubtleParticles count={isMobile ? 16 : 36} spread={6} reducedMotion={reducedMotion} />
+        </>
+      )}
 
       <group ref={networkRef} scale={isMobile ? 0.78 : 1}>
         {/* Orbital spatial halo */}

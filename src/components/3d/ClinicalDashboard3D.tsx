@@ -8,6 +8,8 @@ interface ClinicalDashboard3DProps {
   isMobile: boolean;
   reducedMotion: boolean;
   adherencePct: number;
+  standaloneCamera?: boolean;
+  standaloneLighting?: boolean;
 }
 
 /**
@@ -18,6 +20,8 @@ export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
   isMobile,
   reducedMotion,
   adherencePct,
+  standaloneCamera = true,
+  standaloneLighting = true,
 }) => {
   const boardRef = useRef<THREE.Group>(null);
   const frontCardRef = useRef<THREE.Group>(null);
@@ -96,13 +100,15 @@ export const ClinicalDashboard3D: React.FC<ClinicalDashboard3DProps> = ({
         child.scale.y = damp(child.scale.y, targetScaleY);
       });
     }
-    camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.65, 4.1, p));
-    camera.lookAt(0, 0, 0);
+    if (standaloneCamera) {
+      camera.position.z = damp(camera.position.z, THREE.MathUtils.lerp(4.65, 4.1, p));
+      camera.lookAt(0, 0, 0);
+    }
   });
 
   return (
     <>
-      <ClinicalLighting dark isMobile={isMobile} />
+      {standaloneLighting && <ClinicalLighting dark isMobile={isMobile} />}
       <group ref={boardRef} scale={isMobile ? 0.76 : 0.94}>
         <mesh geometry={resources.chassisGeo} material={resources.frameMat} />
 

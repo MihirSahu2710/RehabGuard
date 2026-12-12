@@ -1,9 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
 import {
   Activity,
-  ArrowDown,
   ArrowRight,
   Building2,
   CheckCircle2,
@@ -12,7 +10,6 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
-  Stethoscope,
 } from 'lucide-react';
 import { useClinicalStore } from '../lib/clinicalStore';
 import { getAdherencePercent } from '../lib/ragEngine';
@@ -21,65 +18,40 @@ import { QrCard } from '../components/shared/QrCard';
 import { ProductPreviewSection } from '../components/home/ProductPreviewSection';
 import {
   AnimatedCounter,
-  EASE_PREMIUM,
   PortalFlowSection,
   RevealSection,
   StaggerGrid,
   StaggerItem,
-  TextReveal,
 } from '../components/motion/MotionPrimitives';
 import { ButtonLink, Card, Container } from '../components/ui';
 
-const HeroKneeCanvas = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({ default: m.HeroKneeCanvas }))
-);
-const ProblemSection3D = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({ default: m.ProblemSection3D }))
-);
-const SurgeryToRecoverySection = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({
-    default: m.SurgeryToRecoverySection,
-  }))
-);
-const PhysiotherapySection3D = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({
-    default: m.PhysiotherapySection3D,
-  }))
-);
-const CareNetworkSection3D = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({
-    default: m.CareNetworkSection3D,
-  }))
-);
-const ClinicalMonitoring3DSection = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({
-    default: m.ClinicalMonitoring3DSection,
-  }))
-);
-const HomeRecoverySection3D = lazy(() =>
-  import('../components/3d/Rehab3DSections').then((m) => ({
-    default: m.HomeRecoverySection3D,
+const ContinuumPortalExperience = lazy(() =>
+  import('../components/3d/ContinuumPortalExperience').then((m) => ({
+    default: m.ContinuumPortalExperience,
   }))
 );
 const FinalCtaCanvas = lazy(() =>
   import('../components/3d/Rehab3DSections').then((m) => ({ default: m.FinalCtaCanvas }))
 );
 
-const Section3DSkeleton: React.FC<{ dark?: boolean; label?: string }> = ({
-  dark = false,
-  label = 'Loading 3D scene…',
-}) => (
-  <div
-    className={`flex h-72 w-full items-center justify-center text-xs font-medium ${
-      dark ? 'bg-[#081B33] text-teal-200' : 'bg-[#F8FAFC] text-slate-500'
-    }`}
-  >
-    {label}
+const ContinuumSkeleton: React.FC = () => (
+  <div className="flex min-h-[100svh] w-full items-center bg-gradient-to-br from-[#061529] via-[#0B2545] to-[#0a2a42] px-6 text-white">
+    <div className="mx-auto w-full max-w-7xl space-y-5">
+      <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-[#0F766E]/20 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-teal-200">
+        RehabGuard • Continuum Portal
+      </div>
+      <h1 className="type-kinetic max-w-2xl text-white">
+        Recovery doesn&apos;t end at{' '}
+        <span className="bg-gradient-to-r from-teal-300 via-[#F0FDFA] to-emerald-300 bg-clip-text text-transparent">
+          discharge.
+        </span>
+      </h1>
+      <p className="max-w-lg text-sm text-slate-300">Initializing interactive 3D recovery stage…</p>
+    </div>
   </div>
 );
 
 export const HomePage: React.FC = () => {
-  const prefersReduced = useReducedMotion();
   const { patients } = useClinicalStore();
   const samplePatient = patients[0];
   const latestSampleLog = samplePatient?.logs[samplePatient.logs.length - 1];
@@ -88,7 +60,6 @@ export const HomePage: React.FC = () => {
   const sampleWalkTarget = samplePatient?.walkingTargetMinutes ?? 20;
   const redCount = patients.filter((p) => p.ragStatus === 'red').length;
 
-  const heroRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -119,138 +90,10 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* ====================================================================
-       * IMMERSIVE FULL-SCREEN WEBGL HERO
+       * UNIFIED CONTINUUM PORTAL EXPERIENCE (HERO -> ANATOMY -> SURGERY -> PHYSIO -> CARE -> MONITORING -> HOME)
        * ==================================================================== */}
-      <section
-        ref={heroRef}
-        className="relative flex min-h-[92vh] items-center overflow-hidden bg-gradient-to-br from-[#061529] via-[#0B2545] to-[#0d2e4d] text-white"
-      >
-        {/* Subtle Clinical Grid & Radial Depth */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_44%,rgba(15,118,110,0.28),transparent_55%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_95%)]"
-        />
-
-        {/* Desktop Full-Viewport WebGL Stage positioned behind/right of typography */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Editorial Oversized Copy + CTAs */}
-            <div className="relative z-20 space-y-6 lg:col-span-6">
-              <motion.div
-                initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE_PREMIUM }}
-                className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-[#0F766E]/20 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wide text-teal-200 backdrop-blur-md"
-              >
-                <span className="h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
-                RehabGuard 2.0 • Hospital-Anchored Orthopedic Recovery
-              </motion.div>
-
-              <TextReveal delay={0.05}>
-                <h1 className="type-hero-2 text-white">
-                  Recovery doesn&apos;t end at{' '}
-                  <span className="bg-gradient-to-r from-teal-300 via-[#F0FDFA] to-emerald-300 bg-clip-text text-transparent">
-                    discharge.
-                  </span>
-                </h1>
-              </TextReveal>
-
-              <TextReveal delay={0.14}>
-                <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                  Connecting hospitals, clinicians and families throughout the journey
-                  from surgery to independent mobility.
-                </p>
-              </TextReveal>
-
-              <motion.div
-                initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.22, ease: EASE_PREMIUM }}
-                className="flex flex-wrap items-center gap-3 pt-1"
-              >
-                <a
-                  href="#story-start"
-                  className="group inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white shadow-saas-md transition hover:bg-teal-700 active:scale-[0.98]"
-                >
-                  Explore the Journey
-                  <ArrowDown className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-                </a>
-                <Link
-                  to="/how-it-works"
-                  className="group inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:border-teal-300/40 hover:bg-white/15"
-                >
-                  Discover RehabGuard
-                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                </Link>
-              </motion.div>
-
-              {/* Direct Portal Quick-Access Bar (preserves immediate portal launch) */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
-                <Link
-                  to="/caregiver"
-                  className="inline-flex items-center gap-1.5 font-semibold text-teal-200 transition hover:text-white"
-                >
-                  <QrCode className="h-3.5 w-3.5" />
-                  Caregiver QR Portal
-                </Link>
-                <Link
-                  to="/clinician"
-                  className="inline-flex items-center gap-1.5 font-semibold text-teal-200 transition hover:text-white"
-                >
-                  <Stethoscope className="h-3.5 w-3.5" />
-                  Clinician Console ({redCount} Red)
-                </Link>
-                <Link
-                  to="/family"
-                  className="inline-flex items-center gap-1.5 font-semibold text-teal-200 transition hover:text-white"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  6 PM Family Digest
-                </Link>
-              </div>
-            </div>
-
-            {/* Central Floating 3D Anatomical Knee Stage */}
-            <div className="relative lg:col-span-6">
-              <div className="glass-panel-dark relative h-[360px] w-full overflow-hidden rounded-3xl sm:h-[480px] lg:h-[560px]">
-                <div className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full border border-teal-400/25 bg-[#061529]/80 px-3 py-1 font-mono text-[10px] font-semibold text-teal-200 backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
-                  Interactive 3D Anatomy • Move Cursor &amp; Scroll
-                </div>
-                <Suspense fallback={<Section3DSkeleton dark label="Loading 3D knee anatomy…" />}>
-                  <HeroKneeCanvas containerRef={heroRef} />
-                </Suspense>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * CONTINUOUS 3D SCROLL STORY (SCENES 01 -> 06)
-       * ==================================================================== */}
-      <Suspense fallback={<Section3DSkeleton dark label="Loading Scene 01…" />}>
-        <ProblemSection3D />
-      </Suspense>
-
-      <Suspense fallback={<Section3DSkeleton dark label="Loading Scene 02…" />}>
-        <SurgeryToRecoverySection />
-      </Suspense>
-
-      <Suspense fallback={<Section3DSkeleton label="Loading Scene 03…" />}>
-        <PhysiotherapySection3D />
-      </Suspense>
-
-      <Suspense fallback={<Section3DSkeleton dark label="Loading Scene 04…" />}>
-        <CareNetworkSection3D />
-      </Suspense>
-
-      <Suspense fallback={<Section3DSkeleton dark label="Loading Scene 05…" />}>
-        <ClinicalMonitoring3DSection
+      <Suspense fallback={<ContinuumSkeleton />}>
+        <ContinuumPortalExperience
           adherencePct={sampleAdherence}
           walkMinutes={sampleWalkMins}
           walkTarget={sampleWalkTarget}
@@ -258,10 +101,6 @@ export const HomePage: React.FC = () => {
           patientName={samplePatient?.name ?? 'Ramesh Kulkarni'}
           postOpDay={samplePatient?.postOpDay ?? 18}
         />
-      </Suspense>
-
-      <Suspense fallback={<Section3DSkeleton label="Loading Scene 06…" />}>
-        <HomeRecoverySection3D />
       </Suspense>
 
       {/* ====================================================================

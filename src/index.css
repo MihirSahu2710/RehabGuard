@@ -43,11 +43,19 @@
   /* Typography Scale */
   .type-hero-2 {
     font-family: 'Plus Jakarta Sans', 'Manrope', 'Inter', system-ui, sans-serif;
-    font-size: clamp(2.5rem, 5.2vw, 4.75rem);
-    line-height: 0.98;
+    font-size: clamp(2.5rem, 5.4vw, 5.1rem);
+    line-height: 0.96;
     font-weight: 800;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.045em;
     text-wrap: balance;
+  }
+
+  .type-kinetic {
+    font-family: 'Plus Jakarta Sans', 'Manrope', 'Inter', system-ui, sans-serif;
+    font-size: clamp(2.85rem, 7vw, 6.4rem);
+    line-height: 0.92;
+    font-weight: 800;
+    letter-spacing: -0.05em;
   }
 
   .type-editorial {

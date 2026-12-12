@@ -9,17 +9,23 @@ interface PhysiotherapyLegSceneProps {
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
   reducedMotion: boolean;
+  manualRomDeg?: number | null;
+  standaloneCamera?: boolean;
+  standaloneLighting?: boolean;
   romBadgeRef?: React.MutableRefObject<HTMLDivElement | null>;
   romTextRef?: React.MutableRefObject<HTMLSpanElement | null>;
 }
 
 /**
- * Rigged 3D Lower-Limb Physiotherapy Scene (pure Three.js + projected DOM ROM readout).
+ * Rigged 3D Lower-Limb Physiotherapy Scene (Blender GLB + tactile 0°-120° ROM + procedural fallback).
  */
 export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
   progressRef,
   isMobile,
   reducedMotion,
+  manualRomDeg = null,
+  standaloneCamera = true,
+  standaloneLighting = true,
   romBadgeRef,
   romTextRef,
 }) => {
@@ -31,6 +37,7 @@ export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const maxDurRef = useRef(1);
   const hasGlbRef = useRef(false);
+  const smoothedProgressRef = useRef(0.35);
   const { camera, size } = useThree();
   const romWorldVec = useMemo(() => new THREE.Vector3(0.45, 0.12, 0.2), []);
 
@@ -144,17 +151,34 @@ export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
   }, [resources]);
 
   useFrame((_, delta) => {
-    const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
+    const rawP =
+      manualRomDeg !== null && manualRomDeg !== undefined
+        ? THREE.MathUtils.clamp(manualRomDeg / 120, 0, 1)
+        : THREE.MathUtils.clamp(progressRef.current, 0, 1);
+
+    smoothedProgressRef.current = reducedMotion
+      ? rawP
+      : THREE.MathUtils.damp(smoothedProgressRef.current, rawP, 9, delta);
+
+    const p = smoothedProgressRef.current;
     const flexionDeg = p * 120; // 0° extension -> 120° target functional flexion
     const flexionRad = THREE.MathUtils.degToRad(flexionDeg);
 
     if (hasGlbRef.current && mixerRef.current) {
       mixerRef.current.setTime(p * maxDurRef.current * 0.75);
-      const dampCam = (cur: number, target: number) =>
-        reducedMotion ? target : THREE.MathUtils.damp(cur, target, 5, delta);
-      camera.position.x = dampCam(camera.position.x, THREE.MathUtils.lerp(-0.22, 0.28, p));
-      camera.position.z = dampCam(camera.position.z, THREE.MathUtils.lerp(3.85, 3.45, p));
-      camera.lookAt(0.05, 0.05, 0);
+      if (glbGroupRef.current) {
+        const targetRotY = -0.25 + p * 0.22;
+        glbGroupRef.current.rotation.y = reducedMotion
+          ? targetRotY
+          : THREE.MathUtils.damp(glbGroupRef.current.rotation.y, targetRotY, 6, delta);
+      }
+      if (standaloneCamera) {
+        const dampCam = (cur: number, target: number) =>
+          reducedMotion ? target : THREE.MathUtils.damp(cur, target, 5, delta);
+        camera.position.x = dampCam(camera.position.x, THREE.MathUtils.lerp(-0.22, 0.28, p));
+        camera.position.z = dampCam(camera.position.z, THREE.MathUtils.lerp(3.85, 3.45, p));
+        camera.lookAt(0.05, 0.05, 0);
+      }
       if (romTextRef?.current) {
         romTextRef.current.textContent = `${Math.round(flexionDeg)}° ROM`;
       }
@@ -206,8 +230,12 @@ export const PhysiotherapyLegScene: React.FC<PhysiotherapyLegSceneProps> = ({
 
   return (
     <>
-      <ClinicalLighting dark={false} isMobile={isMobile} />
-      <SoftContactShadow position={[0.05, -0.95, 0]} scale={[2.2, 1.4, 1]} opacity={0.18} />
+      {standaloneLighting && (
+        <>
+          <ClinicalLighting dark={false} isMobile={isMobile} />
+          <SoftContactShadow position={[0.05, -0.95, 0]} scale={[2.2, 1.4, 1]} opacity={0.18} />
+        </>
+      )}
       <group ref={glbGroupRef} />
 
       <group ref={rootRef} position={[0.15, 0.28, 0]} rotation={[0.04, -0.35, 0]}>
